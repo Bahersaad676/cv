@@ -55,6 +55,28 @@
     border-bottom: 3px solid var(--accent);
   }
 
+  /* ====== الصورة الشخصية ====== */
+  .header-inner {
+    display: flex;
+    align-items: center;
+    gap: 26px;
+  }
+
+  .header-text { min-width: 0; }
+
+  .avatar {
+    flex: 0 0 auto;
+    width: 104px;
+    height: 104px;
+    border-radius: 50%;
+    object-fit: cover;
+    object-position: 50% 42%;
+    display: block;
+    background: var(--line);
+    border: 3px solid #fff;
+    box-shadow: 0 0 0 1px var(--line), 0 6px 16px rgba(20, 35, 50, .12);
+  }
+
   h1 {
     margin: 0;
     font-size: 2rem;
@@ -136,6 +158,13 @@
     header { padding: 24px 22px 20px; }
     main { padding: 4px 22px 28px; }
     h1 { font-size: 1.45rem; }
+    .header-inner { display: block; }
+    .avatar {
+      width: 84px;
+      height: 84px;
+      margin-bottom: 16px;
+      border-width: 2px;
+    }
     .skill-row { grid-template-columns: 1fr; }
     .contact { gap: 4px 14px; }
   }
@@ -145,6 +174,8 @@
     body { background: #fff; padding: 0; font-size: 11.5pt; }
     .page { border: 0; box-shadow: none; border-radius: 0; max-width: none; }
     header { padding: 0 0 14px; }
+    .avatar { width: 76px; height: 76px; box-shadow: none; border-color: var(--line); }
+    .header-inner { gap: 18px; }
     main { padding: 0; }
     section { padding-top: 16px; page-break-inside: avoid; }
     a { color: var(--text); text-decoration: none; }
@@ -155,14 +186,20 @@
 <div class="page">
 
   <header>
-    <h1>Baher Saad Saeed</h1>
-    <p class="role">Civil Engineer &nbsp;|&nbsp; Materials &amp; Quality Control</p>
-    <ul class="contact">
-      <li>Alexandria, Egypt</li>
-      <li><a href="tel:+201270430770">+20 127 043 0770</a></li>
-      <li><a href="mailto:bahersaad676@gmail.com">bahersaad676@gmail.com</a></li>
-      <li><a href="https://github.com/Bahersaad676">github.com/Bahersaad676</a></li>
-    </ul>
+    <div class="header-inner">
+      <img class="avatar" src="avatar.jpg" width="104" height="104"
+           alt="Baher Saad Saeed at Dekheila Port">
+      <div class="header-text">
+        <h1>Baher Saad Saeed</h1>
+        <p class="role">Civil Engineer &nbsp;|&nbsp; Materials &amp; Quality Control</p>
+        <ul class="contact">
+          <li>Alexandria, Egypt</li>
+          <li><a href="tel:+201270430770">+20 127 043 0770</a></li>
+          <li><a href="mailto:bahersaad676@gmail.com">bahersaad676@gmail.com</a></li>
+          <li><a href="https://github.com/Bahersaad676">github.com/Bahersaad676</a></li>
+        </ul>
+      </div>
+    </div>
   </header>
 
   <main>
