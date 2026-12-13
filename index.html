@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Baher Saad Saeed — Civil Engineer | Materials &amp; Quality Control</title>
+<meta name="description" content="CV of Baher Saad Saeed, civil engineer working in materials and quality control on port and breakwater works in Alexandria, Egypt.">
+
+<!-- =====================================================================
+     طريقة التعديل السريعة (اقرأ ده الأول)
+     1) كل الكلام اللي على الموقع موجود تحت بين علامات HTML.
+        غيّر الكلام اللي بين > و < وبس، ومتمسحش العلامات نفسها.
+     2) الألوان: روح لقسم :root تحت في الـ CSS وغيّر --navy و --accent.
+     3) لإضافة مشروع جديد: انسخ بلوك <article class="entry"> ... </article>
+        اللي تحت في قسم Projects والصقه، وعدّل الكلام.
+     ===================================================================== -->
+
+<style>
+  /* ====== الألوان: غيّر القيمتين دول وبس ====== */
+  :root {
+    --navy: #1b3a5c;      /* اللون الأساسي (الاسم والخطوط) */
+    --accent: #0f7a6c;    /* لون التمييز (العنوان الصغير والخطوط) */
+    --text: #22282e;      /* لون الكلام */
+    --muted: #5d6b78;     /* لون الكلام الثانوي (التواريخ) */
+    --line: #e2e7ec;      /* لون الخطوط الفاصلة */
+    --bg: #f4f6f8;        /* لون خلفية الصفحة */
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    padding: 28px 16px 64px;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-size: 16px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .page {
+    max-width: 800px;
+    margin: 0 auto;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 1px 2px rgba(20, 35, 50, .04), 0 12px 32px rgba(20, 35, 50, .06);
+  }
+
+  /* ====== الترويسة ====== */
+  header {
+    padding: 34px 40px 28px;
+    border-bottom: 3px solid var(--accent);
+  }
+
+  h1 {
+    margin: 0;
+    font-size: 2rem;
+    line-height: 1.15;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: var(--navy);
+    font-weight: 700;
+  }
+
+  .role {
+    margin: 8px 0 0;
+    font-size: 1rem;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  .contact {
+    margin: 16px 0 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 20px;
+    font-size: .94rem;
+    color: var(--muted);
+  }
+
+  .contact a { color: var(--muted); text-decoration: none; border-bottom: 1px solid transparent; }
+  .contact a:hover { color: var(--navy); border-bottom-color: var(--accent); }
+
+  /* ====== الأقسام ====== */
+  main { padding: 8px 40px 40px; }
+
+  section { padding-top: 26px; }
+
+  h2 {
+    margin: 0 0 14px;
+    font-size: .82rem;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+    color: var(--navy);
+    font-weight: 700;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  p { margin: 0 0 12px; }
+
+  .entry { margin-bottom: 20px; }
+  .entry:last-child { margin-bottom: 0; }
+
+  .entry-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 4px 16px;
+    align-items: baseline;
+  }
+
+  .entry-title { font-weight: 700; color: var(--navy); font-size: 1.02rem; }
+  .entry-date { font-size: .88rem; color: var(--muted); white-space: nowrap; }
+  .entry-sub { font-size: .94rem; color: var(--muted); margin: 2px 0 6px; }
+
+  ul.bullets { margin: 6px 0 0; padding-left: 20px; }
+  ul.bullets li { margin-bottom: 4px; }
+
+  /* ====== المهارات ====== */
+  .skills { display: grid; gap: 10px; }
+  .skill-row { display: grid; grid-template-columns: 190px 1fr; gap: 4px 18px; }
+  .skill-label { font-weight: 600; color: var(--navy); font-size: .94rem; }
+  .skill-value { font-size: .96rem; }
+
+  /* ====== موبايل ====== */
+  @media (max-width: 620px) {
+    body { padding: 12px 8px 40px; }
+    header { padding: 24px 22px 20px; }
+    main { padding: 4px 22px 28px; }
+    h1 { font-size: 1.45rem; }
+    .skill-row { grid-template-columns: 1fr; }
+    .contact { gap: 4px 14px; }
+  }
+
+  /* ====== الطباعة / حفظ PDF ====== */
+  @media print {
+    body { background: #fff; padding: 0; font-size: 11.5pt; }
+    .page { border: 0; box-shadow: none; border-radius: 0; max-width: none; }
+    header { padding: 0 0 14px; }
+    main { padding: 0; }
+    section { padding-top: 16px; page-break-inside: avoid; }
+    a { color: var(--text); text-decoration: none; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header>
+    <h1>Baher Saad Saeed</h1>
+    <p class="role">Civil Engineer &nbsp;|&nbsp; Materials &amp; Quality Control</p>
+    <ul class="contact">
+      <li>Alexandria, Egypt</li>
+      <li><a href="tel:+201270430770">+20 127 043 0770</a></li>
+      <li><a href="mailto:bahersaad676@gmail.com">bahersaad676@gmail.com</a></li>
+      <li><a href="https://github.com/Bahersaad676">github.com/Bahersaad676</a></li>
+    </ul>
+  </header>
+
+  <main>
+
+    <section>
+      <h2>Profile</h2>
+      <p>
+        Civil engineering graduate from Alexandria University (Class of 2026) with a foundation in structural
+        and hydraulic engineering. Currently working in materials and quality control on breakwater and port
+        works at Dekheila Port, Alexandria: concrete block and rock fill inspection against project
+        specifications, materials testing, quantity surveys and technical reporting. Graded A on a graduation
+        project designing a complete irrigation and drainage station, and completed an independent structural
+        analysis and design project for a steel structure using SAP2000. Proficient in AutoCAD.
+      </p>
+    </section>
+
+    <section>
+      <h2>Experience</h2>
+      <article class="entry">
+        <div class="entry-head">
+          <span class="entry-title">Stone, Concrete Block &amp; Materials Engineer (QC)</span>
+          <span class="entry-date">October 2026 – Present</span>
+        </div>
+        <p class="entry-sub">ACC Consulting Office &nbsp;·&nbsp; Dekheila Port, Alexandria, Egypt</p>
+        <ul class="bullets">
+          <li>Carry out materials quality control and testing on breakwater and port construction works at Dekheila Port.</li>
+          <li>Inspect concrete blocks and rubble stone (rock fill) for compliance with project specifications.</li>
+          <li>Prepare quantity surveys (take-offs) and technical reports.</li>
+        </ul>
+      </article>
+    </section>
+
+    <section>
+      <h2>Education</h2>
+      <article class="entry">
+        <div class="entry-head">
+          <span class="entry-title">B.Sc. Civil Engineering</span>
+          <span class="entry-date">Graduated 2026</span>
+        </div>
+        <p class="entry-sub">Alexandria University — Faculty of Engineering, Alexandria, Egypt</p>
+        <p>Cumulative GPA: 2.36 / 4.0 (Good)</p>
+      </article>
+    </section>
+
+    <section>
+      <h2>Projects</h2>
+
+      <!-- انسخ من هنا لآخر المقال لإضافة مشروع جديد -->
+      <article class="entry">
+        <div class="entry-head">
+          <span class="entry-title">Design of a Complete Irrigation &amp; Drainage Station</span>
+          <span class="entry-date">Grade: A</span>
+        </div>
+        <p class="entry-sub">Graduation project &nbsp;·&nbsp; AutoCAD &amp; ArcMap</p>
+        <ul class="bullets">
+          <li>Carried out the complete hydraulic design of an irrigation and drainage pumping station, covering discharge, head and pump selection calculations.</li>
+          <li>Prepared detailed layout and design drawings for the station's civil and structural components.</li>
+          <li>Applied engineering principles to ensure efficient water conveyance and drainage performance.</li>
+        </ul>
+      </article>
+
+      <article class="entry">
+        <div class="entry-head">
+          <span class="entry-title">Structural Steel Design &amp; Analysis Project</span>
+          <span class="entry-date">SAP2000</span>
+        </div>
+        <p class="entry-sub">Independent project</p>
+        <ul class="bullets">
+          <li>Modelled and analysed a steel structure in SAP2000 to evaluate structural behaviour under applied loads.</li>
+          <li>Performed member design checks and verified structural adequacy according to design codes.</li>
+        </ul>
+      </article>
+      <!-- انسخ لحد هنا -->
+    </section>
+
+    <section>
+      <h2>Skills</h2>
+      <div class="skills">
+        <div class="skill-row">
+          <span class="skill-label">Software</span>
+          <span class="skill-value">AutoCAD (2D drafting), SAP2000 (structural analysis &amp; design), ArcMap, Microsoft Office (Word, Excel, PowerPoint)</span>
+        </div>
+        <div class="skill-row">
+          <span class="skill-label">Engineering</span>
+          <span class="skill-value">Materials testing, quality control, concrete block and rock fill inspection, quantity surveying, blueprint interpretation</span>
+        </div>
+        <div class="skill-row">
+          <span class="skill-label">Design</span>
+          <span class="skill-value">Irrigation and drainage design, structural steel design</span>
+        </div>
+        <div class="skill-row">
+          <span class="skill-label">Working style</span>
+          <span class="skill-value">Effective communication, teamwork, adaptability, quick learner</span>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Languages</h2>
+      <div class="skills">
+        <div class="skill-row">
+          <span class="skill-label">Arabic</span>
+          <span class="skill-value">Native speaker</span>
+        </div>
+        <div class="skill-row">
+          <span class="skill-label">English</span>
+          <span class="skill-value">Good working proficiency</span>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Availability</h2>
+      <p>Available for full-time work. Military service deferred; enlistment due July 2027.</p>
+    </section>
+
+  </main>
+</div>
+</body>
+</html>
