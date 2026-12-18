@@ -250,7 +250,7 @@ async function ensureProfile(){
 
 async function loadAll(){
   const [pr, po, li, co] = await Promise.all([
-    sb.from('profiles').select('id, display_name, avatar_url').order('created_at', {ascending:true}),
+    sb.from('profiles').select('id, display_name, avatar_url, role, blocked').order('created_at', {ascending:true}),
     sb.from('posts').select('id, author, body, image_url, created_at').order('created_at', {ascending:false}).limit(60),
     sb.from('likes').select('post_id, user_id'),
     sb.from('comments').select('id, post_id, author, body, created_at').order('created_at', {ascending:true})
@@ -407,6 +407,7 @@ function renderApp(){
   <header>
     <div class="logo"><span class="mark">ص</span> صحاب</div>
     <div class="spacer"></div>
+    ${state.myProfile && state.myProfile.role === 'admin' ? '<a class="iconbtn" href="/admin/">لوحة التحكم</a>' : ''}
     <button class="iconbtn" data-act="refresh">تحديث</button>
     <img class="avatar me-avatar" src="${esc(avatarUrl(me))}" alt="" data-act="myprofile">
   </header>
@@ -467,8 +468,20 @@ function renderProfile(id){
   </div>`;
 }
 
+function renderBlocked(){
+  app.innerHTML = `
+  <div class="auth">
+    <div class="card">
+      <h1>حسابك متوقف</h1>
+      <p class="lead">صاحب الموقع وقّف حسابك، فمش قادر تشوف أو تنشر حاجة دلوقتي.</p>
+      <button class="btn btn-ghost" data-act="logout">خروج</button>
+    </div>
+  </div>`;
+}
+
 function render(){
   if (!state.me) return renderAuth();
+  if (state.myProfile && state.myProfile.blocked) return renderBlocked();
   if (state.route.name === 'profile') return renderProfile(state.route.id);
   return renderApp();
 }
