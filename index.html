@@ -3,521 +3,710 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>XO — العب مع صاحبك</title>
+<title>صحاب</title>
 <meta name="theme-color" content="#1b3a5c">
 <meta name="robots" content="noindex">
 <style>
   :root{
-    --navy:#1b3a5c; --accent:#0f7a6c; --text:#22282e; --muted:#5d6b78;
-    --line:#e2e7ec; --bg:#f4f6f8; --x:#0f7a6c; --o:#b4530a;
+    --navy:#1b3a5c; --accent:#0f7a6c; --text:#1c2329; --muted:#65717d;
+    --line:#e3e8ee; --bg:#eff1f4; --card:#fff; --like:#c0392b; --danger:#b3261e;
   }
   *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
-  html,body{height:100%}
+  html,body{margin:0; padding:0}
   body{
-    margin:0; padding:16px 12px 32px; background:var(--bg); color:var(--text);
+    background:var(--bg); color:var(--text); min-height:100vh;
     font-family:"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
-    direction:rtl; display:flex; justify-content:center; align-items:flex-start;
-    -webkit-font-smoothing:antialiased;
+    direction:rtl; -webkit-font-smoothing:antialiased;
   }
-  .page{
-    width:100%; max-width:430px; background:#fff; border:1px solid var(--line);
-    border-radius:16px; overflow:hidden;
-    box-shadow:0 1px 2px rgba(20,35,50,.04), 0 14px 36px rgba(20,35,50,.09);
-  }
-  .top{
-    display:flex; align-items:center; justify-content:space-between; gap:10px;
-    padding:16px 18px; border-bottom:3px solid var(--accent); background:#fff;
-  }
-  .brand{display:flex; align-items:center; gap:10px; min-width:0}
-  .logo{
-    width:42px; height:42px; border-radius:12px; background:var(--navy); color:#fff;
-    display:flex; align-items:center; justify-content:center; font-weight:800;
-    font-size:15px; letter-spacing:.5px; flex:0 0 auto;
-  }
-  .brand h1{font-size:17px; margin:0; line-height:1.2}
-  .brand p{margin:2px 0 0; font-size:11.5px; color:var(--muted)}
-  .back{
-    font-size:12px; color:var(--accent); text-decoration:none; white-space:nowrap;
-    border:1px solid var(--line); padding:7px 11px; border-radius:999px;
-  }
-  .back:hover{background:#f7faf9}
-  main{padding:16px 18px 20px}
+  img{max-width:100%; display:block}
+  button{font-family:inherit; cursor:pointer}
+  input,textarea{font-family:inherit}
   .hidden{display:none !important}
-  h2{font-size:15px; margin:0 0 4px}
-  .lead{font-size:13px; color:var(--muted); margin:0 0 14px; line-height:1.7}
-  button{font-family:inherit}
-  .btn{
-    display:flex; align-items:center; justify-content:center; gap:8px; width:100%;
-    border:0; border-radius:12px; padding:14px 16px; font-size:15px; font-weight:700;
-    cursor:pointer; transition:transform .06s ease, filter .15s ease;
+
+  /* ---------- header ---------- */
+  header{
+    position:sticky; top:0; z-index:30; background:#fff; border-bottom:1px solid var(--line);
+    display:flex; align-items:center; gap:10px; padding:9px 14px;
   }
-  .btn:active{transform:scale(.985)}
+  .logo{display:flex; align-items:center; gap:9px; font-weight:800; font-size:17px; color:var(--navy)}
+  .logo .mark{
+    width:32px; height:32px; border-radius:9px; background:var(--navy); color:#fff;
+    display:flex; align-items:center; justify-content:center; font-size:15px;
+  }
+  .spacer{flex:1}
+  .iconbtn{
+    border:1px solid var(--line); background:#fff; border-radius:999px;
+    padding:7px 12px; font-size:12.5px; color:var(--navy);
+  }
+  .iconbtn:hover{background:#f7faf9}
+  .avatar{border-radius:50%; object-fit:cover; background:#dfe5ea; flex:0 0 auto; border:0}
+  .me-avatar{width:34px; height:34px; cursor:pointer}
+
+  /* ---------- layout ---------- */
+  .wrap{max-width:620px; margin:0 auto; padding:12px 12px 60px}
+  .card{background:var(--card); border:1px solid var(--line); border-radius:14px; box-shadow:0 1px 2px rgba(20,35,50,.04)}
+
+  /* ---------- members strip ---------- */
+  .members{display:flex; gap:12px; overflow-x:auto; padding:12px 10px; margin-bottom:12px}
+  .member{display:flex; flex-direction:column; align-items:center; gap:5px; width:64px; flex:0 0 auto; border:0; background:none; padding:0}
+  .member img{width:52px; height:52px; border-radius:50%; object-fit:cover; background:#dfe5ea; border:2px solid #fff; box-shadow:0 0 0 1px var(--line)}
+  .member span{font-size:11px; color:var(--muted); max-width:64px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .member:hover span{color:var(--navy)}
+
+  /* ---------- composer ---------- */
+  .composer{padding:12px; margin-bottom:12px}
+  .composer .row{display:flex; gap:10px}
+  .composer textarea{
+    flex:1; border:0; resize:none; font-size:15px; line-height:1.6; min-height:44px;
+    padding:8px 2px; outline:none; background:transparent; color:var(--text);
+  }
+  .composer .bar{display:flex; align-items:center; gap:8px; margin-top:8px; padding-top:10px; border-top:1px solid var(--line)}
+  .btn{
+    border:0; border-radius:11px; padding:10px 18px; font-size:14px; font-weight:700;
+    display:inline-flex; align-items:center; justify-content:center; gap:7px;
+  }
   .btn-primary{background:var(--navy); color:#fff}
   .btn-primary:hover{filter:brightness(1.08)}
+  .btn-accent{background:var(--accent); color:#fff}
   .btn-ghost{background:#fff; color:var(--navy); border:1px solid var(--line)}
   .btn-ghost:hover{background:#f7faf9}
-  .btn-accent{background:var(--accent); color:#fff}
+  .btn-sm{padding:7px 12px; font-size:12.5px; border-radius:9px}
   .btn:disabled{opacity:.45; cursor:not-allowed}
-  .row{display:flex; gap:8px}
-  .row > *{flex:1}
-  .or{
-    display:flex; align-items:center; gap:10px; color:var(--muted);
-    font-size:12px; margin:16px 0;
+  .filebtn{
+    display:inline-flex; align-items:center; gap:6px; font-size:12.5px; color:var(--accent);
+    border:1px dashed var(--line); border-radius:9px; padding:7px 11px; background:#fff;
   }
-  .or::before,.or::after{content:""; height:1px; background:var(--line); flex:1}
-  input[type=text]{
-    width:100%; border:1px solid var(--line); border-radius:12px; padding:14px 16px;
-    font-size:17px; font-family:inherit; text-align:center; letter-spacing:4px;
-    font-weight:700; color:var(--navy); background:#fbfcfd; text-transform:uppercase;
+  .filebtn:hover{background:#f7faf9}
+  .preview{margin-top:10px; position:relative}
+  .preview img{border-radius:10px; max-height:260px; object-fit:cover; width:100%}
+  .preview button{
+    position:absolute; top:8px; left:8px; background:rgba(0,0,0,.6); color:#fff; border:0;
+    border-radius:50%; width:28px; height:28px; font-size:15px; line-height:1;
   }
-  input[type=text]:focus{outline:2px solid var(--accent); outline-offset:1px; border-color:transparent}
-  .err{color:#b42318; font-size:12.5px; margin:8px 0 0; min-height:0}
-  /* ==== لوحة اللعب ==== */
-  .status{
-    display:flex; align-items:center; justify-content:center; gap:8px;
-    background:#f7faf9; border:1px solid var(--line); border-radius:12px;
-    padding:12px; font-size:14px; font-weight:700; color:var(--navy);
-    margin-bottom:14px; min-height:46px; text-align:center;
+
+  /* ---------- post ---------- */
+  .post{margin-bottom:12px; overflow:hidden}
+  .post-head{display:flex; align-items:center; gap:10px; padding:12px 14px 8px}
+  .post-head img{width:40px; height:40px; border-radius:50%; object-fit:cover; background:#dfe5ea}
+  .post-head .name{font-weight:700; font-size:14.5px; color:var(--navy); background:none; border:0; padding:0; text-align:right}
+  .post-head .name:hover{text-decoration:underline}
+  .post-head .time{font-size:11.5px; color:var(--muted); margin-top:2px}
+  .post-body{padding:0 14px 10px; font-size:14.5px; line-height:1.75; white-space:pre-wrap; word-break:break-word}
+  .post-img{width:100%; max-height:520px; object-fit:cover; background:#e9edf1}
+  .counts{display:flex; gap:14px; padding:9px 14px; font-size:12px; color:var(--muted); border-top:1px solid var(--line)}
+  .actions{display:flex; border-top:1px solid var(--line)}
+  .actions button{
+    flex:1; border:0; background:#fff; padding:10px 6px; font-size:13px; color:var(--muted);
+    display:flex; align-items:center; justify-content:center; gap:6px;
   }
-  .dot{width:9px; height:9px; border-radius:50%; background:#c7d0d8; flex:0 0 auto}
-  .dot.on{background:#12a150; box-shadow:0 0 0 3px rgba(18,161,80,.16)}
-  .board{
-    display:grid; grid-template-columns:repeat(3,1fr); gap:8px;
-    aspect-ratio:1/1; width:100%; margin:0 auto 14px;
+  .actions button:hover{background:#f7f9fa}
+  .actions button.on{color:var(--like); font-weight:700}
+  .comments{padding:4px 14px 12px; border-top:1px solid var(--line); background:#fbfcfd}
+  .comment{display:flex; gap:8px; padding:8px 0}
+  .comment img{width:30px; height:30px; border-radius:50%; object-fit:cover; background:#dfe5ea}
+  .comment .bubble{background:#eff1f4; border-radius:12px; padding:7px 11px; max-width:100%}
+  .comment .who{font-size:12.5px; font-weight:700; color:var(--navy)}
+  .comment .txt{font-size:13.5px; line-height:1.6; white-space:pre-wrap; word-break:break-word}
+  .comment .del{border:0;background:none;color:#9aa5b1;font-size:11px;padding:0 4px}
+  .cform{display:flex; gap:8px; padding-top:8px}
+  .cform input{
+    flex:1; border:1px solid var(--line); border-radius:999px; padding:9px 14px; font-size:13.5px;
+    outline:none; background:#fff;
   }
-  .cell{
-    border:1px solid var(--line); border-radius:14px; background:#fbfcfd;
-    display:flex; align-items:center; justify-content:center;
-    font-size:clamp(34px,15vw,58px); font-weight:800; line-height:1; color:var(--navy);
-    cursor:pointer; user-select:none; transition:background .12s ease, transform .06s ease;
-    padding:0;
+  .cform input:focus{border-color:var(--accent)}
+  .cform button{border:0;background:none;color:var(--accent);font-size:13px;font-weight:700}
+
+  /* ---------- auth ---------- */
+  .auth{max-width:400px; margin:8vh auto 40px; padding:0 14px}
+  .auth .card{padding:22px 20px}
+  .auth h1{font-size:22px; margin:14px 0 4px; color:var(--navy)}
+  .auth p.lead{font-size:13px; color:var(--muted); margin:0 0 18px; line-height:1.7}
+  .tabs{display:flex; background:#eff1f4; border-radius:11px; padding:4px; margin-bottom:16px}
+  .tabs button{flex:1; border:0; background:none; padding:9px; border-radius:8px; font-size:13.5px; color:var(--muted); font-weight:700}
+  .tabs button.on{background:#fff; color:var(--navy); box-shadow:0 1px 2px rgba(20,35,50,.08)}
+  .field{margin-bottom:12px}
+  .field label{display:block; font-size:12.5px; color:var(--muted); margin-bottom:5px}
+  .field input{
+    width:100%; border:1px solid var(--line); border-radius:10px; padding:11px 13px; font-size:14px;
+    outline:none; background:#fff; color:var(--text);
   }
-  .cell:active{transform:scale(.97)}
-  .cell.x{color:var(--x)}
-  .cell.o{color:var(--o)}
-  .cell.win{background:#e9f7f0; border-color:#bfe6d3}
-  .cell.turnable{background:#fff; box-shadow:inset 0 0 0 2px rgba(15,122,108,.16)}
-  .cell:disabled{cursor:default}
-  .score{
-    display:flex; align-items:center; justify-content:space-between; gap:8px;
-    font-size:12.5px; color:var(--muted); margin-bottom:14px;
-  }
-  .score b{color:var(--navy); font-size:15px}
-  .score .vs{font-weight:600; color:var(--muted); opacity:.7; font-size:11.5px}
-  .codebox{
-    background:var(--navy); color:#fff; border-radius:14px; padding:14px 16px;
-    text-align:center; margin-bottom:14px;
-  }
-  .codebox .lbl{font-size:11.5px; opacity:.75; margin:0 0 4px}
-  .codebox .code{
-    font-size:30px; font-weight:800; letter-spacing:7px; direction:ltr;
-    font-family:"Courier New",monospace; margin:0; unicode-bidi:isolate;
-  }
-  .codebox .hint{font-size:11.5px; opacity:.75; margin:6px 0 0; line-height:1.6}
-  .share{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:14px}
-  .share .btn{padding:12px 10px; font-size:13.5px; border-radius:11px}
+  .field input:focus{border-color:var(--accent)}
+  .msg{font-size:12.5px; line-height:1.6; padding:9px 12px; border-radius:9px; margin-bottom:12px}
+  .msg.err{background:#fdecea; color:var(--danger)}
+  .msg.ok{background:#e8f5f1; color:var(--accent)}
+
+  /* ---------- profile ---------- */
+  .cover{height:110px; background:linear-gradient(120deg,var(--navy),var(--accent)); border-radius:14px 14px 0 0}
+  .profile-top{padding:0 16px 16px; text-align:center; margin-top:-38px}
+  .profile-top img{width:88px; height:88px; border-radius:50%; object-fit:cover; border:4px solid #fff; background:#dfe5ea; margin:0 auto}
+  .profile-top h2{margin:8px 0 2px; font-size:19px; color:var(--navy)}
+  .profile-top .sub{font-size:12.5px; color:var(--muted)}
+  .section-title{font-size:13px; color:var(--muted); margin:16px 4px 8px; font-weight:700}
+  .empty{text-align:center; padding:34px 18px; color:var(--muted); font-size:13.5px; line-height:1.8}
   .toast{
-    position:fixed; inset-inline:0; bottom:18px; margin:auto; width:max-content; max-width:90%;
-    background:var(--navy); color:#fff; font-size:13px; padding:10px 16px; border-radius:999px;
-    opacity:0; transform:translateY(10px); transition:opacity .2s, transform .2s; pointer-events:none;
-    z-index:9;
+    position:fixed; bottom:18px; left:50%; transform:translateX(-50%);
+    background:#1c2329; color:#fff; font-size:13px; padding:10px 18px; border-radius:999px;
+    z-index:60; max-width:90vw; text-align:center; box-shadow:0 8px 24px rgba(0,0,0,.2);
   }
-  .toast.show{opacity:1; transform:translateY(0)}
-  .foot{text-align:center; font-size:11px; color:var(--muted); padding:0 18px 16px; line-height:1.7}
-  @media (max-width:360px){
-    .brand h1{font-size:15px}
-    .codebox .code{font-size:26px; letter-spacing:5px}
-  }
-  @media (prefers-reduced-motion:reduce){*{transition:none !important}}
+  .loader{text-align:center; padding:40px 0; color:var(--muted); font-size:13px}
+  .spin{width:22px;height:22px;border:2.5px solid var(--line);border-top-color:var(--accent);border-radius:50%;margin:0 auto 10px;animation:s .8s linear infinite}
+  @keyframes s{to{transform:rotate(360deg)}}
+  footer{text-align:center; font-size:11.5px; color:#9aa5b1; padding:18px 0 4px}
 </style>
 </head>
 <body>
-<div class="page">
-  <div class="top">
-    <div class="brand">
-      <div class="logo">XO</div>
-      <div>
-        <h1>إكس أو</h1>
-        <p>العب مع صاحبك أونلاين</p>
+<div id="app"><div class="loader"><div class="spin"></div>لحظة…</div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script>
+/* ============================================================
+   صحاب — تجربة صغيرة
+   الداتا بيز والتسجيل والتخزين على Supabase (باقة مجانية).
+   السطرين اللي تحت هما إعدادات المشروع — متغيرهمش لو مش عارف.
+   ============================================================ */
+const CFG = {
+  url: "https://nqimjwqtdikzsywqbyvw.supabase.co",
+  key: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5xaW1qd3F0ZGlrenN5d3FieXZ3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc2MTAzOTgsImV4cCI6MjExMzE4NjM5OH0.v6XKm7YafArbx68ullVU-0rnhkoxumk-nLLuLWAJXJ0"
+};
+
+const app = document.getElementById('app');
+let sb = null;
+const state = {
+  me: null,            // auth user
+  myProfile: null,     // {id, display_name, avatar_url}
+  profiles: {},        // id -> profile
+  posts: [],           // newest first
+  likes: [],           // {post_id, user_id}
+  comments: [],        // oldest first
+  route: {name:'feed'},// {name:'feed'} | {name:'profile', id}
+  busy: false,
+  composerFile: null,
+  authMode: 'in'
+};
+
+/* ---------- tiny helpers ---------- */
+const esc = (s) => String(s == null ? '' : s)
+  .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+  .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+
+function toast(text){
+  const old = document.querySelector('.toast'); if (old) old.remove();
+  const d = document.createElement('div'); d.className = 'toast'; d.textContent = text;
+  document.body.appendChild(d);
+  setTimeout(()=>{ d.remove(); }, 3200);
+}
+
+function timeAgo(iso){
+  const d = new Date(iso), now = Date.now(), s = Math.floor((now - d.getTime())/1000);
+  if (s < 60) return 'دلوقتي';
+  const m = Math.floor(s/60);
+  if (m < 60) return 'من ' + m + (m === 1 ? ' دقيقة' : (m < 11 ? ' دقايق' : ' دقيقة'));
+  const h = Math.floor(m/60);
+  if (h < 24) return 'من ' + h + (h === 1 ? ' ساعة' : (h < 11 ? ' ساعات' : ' ساعة'));
+  const dy = Math.floor(h/24);
+  if (dy < 7) return 'من ' + dy + (dy === 1 ? ' يوم' : (dy < 11 ? ' أيام' : ' يوم'));
+  return d.toLocaleDateString('ar-EG', {day:'numeric', month:'long', year: d.getFullYear()===new Date().getFullYear()?undefined:'numeric'});
+}
+
+function initials(name){
+  const n = (name||'').trim();
+  return n ? n.slice(0,1) : '؟';
+}
+
+function avatarUrl(p, size){
+  if (p && p.avatar_url) return p.avatar_url;
+  // fallback: tiny inline svg with the first letter
+  const ch = initials(p && p.display_name);
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96"><rect width="96" height="96" fill="#dfe5ea"/><text x="48" y="60" font-size="42" font-family="Arial" fill="#8b97a3" text-anchor="middle">' + esc(ch) + '</text></svg>';
+  return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+}
+
+function profileOf(id){
+  return state.profiles[id] || {id:id, display_name:'مستخدم', avatar_url:null};
+}
+
+/* ---------- data ---------- */
+async function loadSession(){
+  const { data } = await sb.auth.getSession();
+  state.me = data.session ? data.session.user : null;
+  if (state.me) await ensureProfile();
+}
+
+async function ensureProfile(){
+  const { data, error } = await sb.from('profiles').select('*').eq('id', state.me.id).maybeSingle();
+  if (error) throw error;
+  if (data) { state.myProfile = data; return; }
+  const fallback = (state.me.user_metadata && state.me.user_metadata.display_name) || (state.me.email || '').split('@')[0] || 'مستخدم';
+  const ins = await sb.from('profiles').insert({ id: state.me.id, display_name: fallback }).select().maybeSingle();
+  state.myProfile = ins.data || { id: state.me.id, display_name: fallback, avatar_url: null };
+}
+
+async function loadAll(){
+  const [pr, po, li, co] = await Promise.all([
+    sb.from('profiles').select('id, display_name, avatar_url').order('created_at', {ascending:true}),
+    sb.from('posts').select('id, author, body, image_url, created_at').order('created_at', {ascending:false}).limit(60),
+    sb.from('likes').select('post_id, user_id'),
+    sb.from('comments').select('id, post_id, author, body, created_at').order('created_at', {ascending:true})
+  ]);
+  const err = pr.error || po.error || li.error || co.error;
+  if (err) throw err;
+  state.profiles = {};
+  (pr.data||[]).forEach(p => state.profiles[p.id] = p);
+  state.posts = po.data || [];
+  state.likes = li.data || [];
+  state.comments = co.data || [];
+  if (state.me) state.myProfile = state.profiles[state.me.id] || state.myProfile;
+}
+
+async function uploadImage(file, folder){
+  const ext = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g,'') || 'jpg';
+  const path = folder + '/' + state.me.id + '/' + Date.now() + '.' + ext;
+  const up = await sb.storage.from('photos').upload(path, file, {upsert:true, cacheControl:'3600'});
+  if (up.error) throw up.error;
+  return sb.storage.from('photos').getPublicUrl(path).data.publicUrl;
+}
+
+async function createPost(text, file){
+  let image_url = null;
+  if (file) image_url = await uploadImage(file, 'posts');
+  const { error } = await sb.from('posts').insert({ author: state.me.id, body: text || null, image_url });
+  if (error) throw error;
+}
+
+async function toggleLike(postId){
+  const mine = state.likes.some(l => l.post_id === postId && l.user_id === state.me.id);
+  if (mine) {
+    const { error } = await sb.from('likes').delete().eq('post_id', postId).eq('user_id', state.me.id);
+    if (error) throw error;
+  } else {
+    const { error } = await sb.from('likes').insert({ post_id: postId, user_id: state.me.id });
+    if (error) throw error;
+  }
+}
+
+async function addComment(postId, body){
+  const { error } = await sb.from('comments').insert({ post_id: postId, author: state.me.id, body });
+  if (error) throw error;
+}
+
+async function deletePost(id){
+  const { error } = await sb.from('posts').delete().eq('id', id);
+  if (error) throw error;
+}
+
+async function deleteComment(id){
+  const { error } = await sb.from('comments').delete().eq('id', id);
+  if (error) throw error;
+}
+
+async function updateMyProfile(name, file){
+  let avatar_url = state.myProfile.avatar_url || null;
+  if (file) avatar_url = await uploadImage(file, 'avatars');
+  const { error } = await sb.from('profiles').update({ display_name: name, avatar_url }).eq('id', state.me.id);
+  if (error) throw error;
+  state.myProfile = { id: state.me.id, display_name: name, avatar_url };
+  state.profiles[state.me.id] = state.myProfile;
+}
+
+/* ---------- views ---------- */
+function renderAuth(){
+  const isIn = state.authMode === 'in';
+  app.innerHTML = `
+  <div class="auth">
+    <div class="card">
+      <div class="logo" style="justify-content:center"><span class="mark">ص</span> صحاب</div>
+      <h1 style="text-align:center">${isIn ? 'أهلاً بيك تاني' : 'اعمل حسابك'}</h1>
+      <p class="lead" style="text-align:center">تجربة صغيرة ليك ولأصحابك — بوستات وصور ولايكات وتعليقات.</p>
+      <div class="tabs">
+        <button data-act="authmode" data-mode="in" class="${isIn?'on':''}">دخول</button>
+        <button data-act="authmode" data-mode="up" class="${!isIn?'on':''}">حساب جديد</button>
+      </div>
+      <div id="authMsg"></div>
+      <form id="authForm" autocomplete="on">
+        ${isIn ? '' : `<div class="field"><label>اسمك</label><input name="name" type="text" placeholder="اسمك اللي هيظهر لأصحابك" required maxlength="40"></div>`}
+        <div class="field"><label>الإيميل</label><input name="email" type="email" placeholder="you@example.com" required autocomplete="email"></div>
+        <div class="field"><label>كلمة السر</label><input name="password" type="password" placeholder="6 حروف على الأقل" required minlength="6" autocomplete="${isIn?'current-password':'new-password'}"></div>
+        <button class="btn btn-primary" style="width:100%;margin-top:6px" type="submit" id="authBtn">${isIn?'دخول':'إنشاء الحساب'}</button>
+      </form>
+    </div>
+    <footer>صحاب · تجربة · البيانات على Supabase المجاني</footer>
+  </div>`;
+}
+
+function postHtml(p){
+  const a = profileOf(p.author);
+  const likes = state.likes.filter(l => l.post_id === p.id);
+  const mine = likes.some(l => l.user_id === state.me.id);
+  const comments = state.comments.filter(c => c.post_id === p.id);
+  const commentsHtml = comments.map(c => {
+    const ca = profileOf(c.author);
+    return `<div class="comment">
+      <img src="${esc(avatarUrl(ca))}" alt="">
+      <div class="bubble">
+        <div class="who">${esc(ca.display_name)}</div>
+        <div class="txt">${esc(c.body)}</div>
+      </div>
+      ${c.author === state.me.id ? `<button class="del" data-act="delcomment" data-id="${c.id}" title="مسح">✕</button>` : ''}
+    </div>`;
+  }).join('');
+
+  return `<article class="card post" data-post="${p.id}">
+    <div class="post-head">
+      <img src="${esc(avatarUrl(a))}" alt="">
+      <div style="min-width:0">
+        <button class="name" data-act="profile" data-id="${a.id}">${esc(a.display_name)}</button>
+        <div class="time">${esc(timeAgo(p.created_at))}</div>
+      </div>
+      <div class="spacer"></div>
+      ${p.author === state.me.id ? `<button class="del" data-act="delpost" data-id="${p.id}" title="مسح البوست" style="border:0;background:none;color:#9aa5b1;font-size:13px">✕</button>` : ''}
+    </div>
+    ${p.body ? `<div class="post-body">${esc(p.body)}</div>` : ''}
+    ${p.image_url ? `<img class="post-img" src="${esc(p.image_url)}" alt="" loading="lazy">` : ''}
+    <div class="counts">
+      <span>${likes.length ? '♥ ' + likes.length : ''}</span>
+      <span>${comments.length ? comments.length + (comments.length === 1 ? ' تعليق' : ' تعليقات') : ''}</span>
+    </div>
+    <div class="actions">
+      <button data-act="like" data-id="${p.id}" class="${mine?'on':''}">${mine?'♥':'♡'} لايك</button>
+      <button data-act="focuscomment" data-id="${p.id}">💬 تعليق</button>
+    </div>
+    <div class="comments">
+      ${commentsHtml}
+      <form class="cform" data-post="${p.id}">
+        <input name="body" type="text" placeholder="اكتب تعليق…" maxlength="500" required>
+        <button type="submit">إرسال</button>
+      </form>
+    </div>
+  </article>`;
+}
+
+function feedPostsHtml(posts){
+  if (!posts.length) {
+    return `<div class="card empty">مفيش بوستات لسه.<br>اكتب أول حاجة فوق 👆</div>`;
+  }
+  return posts.map(postHtml).join('');
+}
+
+function renderApp(){
+  const me = state.myProfile || {display_name:'أنا', avatar_url:null};
+  const members = Object.values(state.profiles);
+  const membersHtml = members.map(m => `
+    <button class="member" data-act="profile" data-id="${m.id}">
+      <img src="${esc(avatarUrl(m))}" alt="">
+      <span>${esc(m.id === state.me.id ? 'أنا' : m.display_name)}</span>
+    </button>`).join('');
+
+  app.innerHTML = `
+  <header>
+    <div class="logo"><span class="mark">ص</span> صحاب</div>
+    <div class="spacer"></div>
+    <button class="iconbtn" data-act="refresh">تحديث</button>
+    <img class="avatar me-avatar" src="${esc(avatarUrl(me))}" alt="" data-act="myprofile">
+  </header>
+  <div class="wrap">
+    <div class="card members">${membersHtml}</div>
+
+    <div class="card composer">
+      <div class="row">
+        <img class="avatar" style="width:40px;height:40px" src="${esc(avatarUrl(me))}" alt="">
+        <textarea id="composerText" placeholder="اكتب حاجة يا ${esc(me.display_name)}…" maxlength="2000"></textarea>
+      </div>
+      <div id="composerPreview"></div>
+      <div class="bar">
+        <label class="filebtn">📷 صورة<input type="file" id="composerFile" accept="image/*" class="hidden"></label>
+        <div class="spacer"></div>
+        <button class="btn btn-primary btn-sm" id="postBtn" data-act="post">انشر</button>
       </div>
     </div>
-  </div>
 
-  <main>
-    <section id="lobby">
-      <h2>ابدأ لعبة</h2>
-      <p class="lead">اعمل لعبة جديدة وابعت الكود لصاحبك، أو ادخل بكود وصلك منه.</p>
-      <button class="btn btn-primary" id="createBtn">اعمل لعبة جديدة</button>
-      <div class="or">أو</div>
-      <input id="codeInput" type="text" inputmode="latin" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="6" placeholder="اكتب الكود هنا">
-      <p class="err" id="lobbyErr"></p>
-      <div class="row" style="margin-top:10px">
-        <button class="btn btn-ghost" id="joinBtn">ادخل بالكود</button>
+    <div id="feed">${feedPostsHtml(state.posts)}</div>
+    <footer>صحاب · تجربة ليك ولأصحابك</footer>
+  </div>`;
+}
+
+function renderProfile(id){
+  const p = profileOf(id);
+  const mine = id === state.me.id;
+  const posts = state.posts.filter(x => x.author === id);
+  app.innerHTML = `
+  <header>
+    <button class="iconbtn" data-act="home">→ رجوع</button>
+    <div class="spacer"></div>
+    <div class="logo"><span class="mark">ص</span> صحاب</div>
+  </header>
+  <div class="wrap">
+    <div class="card">
+      <div class="cover"></div>
+      <div class="profile-top">
+        <img src="${esc(avatarUrl(p))}" alt="">
+        <h2>${esc(p.display_name)}</h2>
+        <div class="sub">${posts.length} بوست</div>
+        ${mine ? `<div style="display:flex;gap:8px;justify-content:center;margin-top:12px">
+          <button class="btn btn-ghost btn-sm" data-act="editprofile">تعديل البروفايل</button>
+          <button class="btn btn-ghost btn-sm" data-act="logout" style="color:#b3261e">خروج</button>
+        </div>` : ''}
       </div>
-    </section>
-
-    <section id="room" class="hidden">
-      <div class="codebox">
-        <p class="lbl">كود اللعبة</p>
-        <p class="code" id="codeShow">------</p>
-        <p class="hint">ابعت الكود ده لصاحبك، أو ابعتله اللينك على طول</p>
+      <div id="editBox" class="hidden" style="padding:0 16px 16px">
+        <div class="field"><label>الاسم</label><input id="editName" type="text" value="${esc(p.display_name)}" maxlength="40"></div>
+        <div class="field"><label>صورة البروفايل</label><input id="editFile" type="file" accept="image/*"></div>
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-accent btn-sm" data-act="saveprofile">حفظ</button>
+          <button class="btn btn-ghost btn-sm" data-act="canceledit">إلغاء</button>
+        </div>
       </div>
-      <div class="share">
-        <button class="btn btn-accent" id="waBtn">واتساب</button>
-        <button class="btn btn-ghost" id="copyBtn">نسخ اللينك</button>
-      </div>
-      <div class="status"><span class="dot" id="roomDot"></span><span id="roomStatus">مستني صاحبك يدخل…</span></div>
-    </section>
+    </div>
+    <div class="section-title">بوستات ${esc(mine ? 'حضرتك' : p.display_name)}</div>
+    ${posts.length ? posts.map(postHtml).join('') : `<div class="card empty">مفيش بوستات لسه.</div>`}
+  </div>`;
+}
 
-    <section id="game" class="hidden">
-      <div class="status"><span class="dot" id="dot"></span><span id="statusTxt">دورك</span></div>
-      <div class="board" id="board"></div>
-      <div class="score">
-        <span>انت <b id="meSym">X</b> — <b id="myScore">0</b></span>
-        <span class="vs">مقابل</span>
-        <span>صاحبك <b id="peerSym">O</b> — <b id="peerScore">0</b></span>
-      </div>
-      <div class="share">
-        <button class="btn btn-primary" id="newBtn">جولة جديدة</button>
-        <button class="btn btn-ghost" id="inviteBtn">نسخ اللينك</button>
-      </div>
-      <p class="lead" style="text-align:center;margin:12px 0 0">
-        <a href="#" id="freshLink" style="color:var(--muted);font-size:12px">لعبة جديدة بكود جديد</a>
-      </p>
-    </section>
-  </main>
+function render(){
+  if (!state.me) return renderAuth();
+  if (state.route.name === 'profile') return renderProfile(state.route.id);
+  return renderApp();
+}
 
-  <div class="foot">مجانية بالكامل، من غير تسجيل ولا تحميل تطبيق.</div>
-</div>
-<div class="toast" id="toast"></div>
-<script>
-(function(){
-  'use strict';
+function rerenderPostList(){
+  // repaint posts without wiping what he's typing in the composer
+  if (state.route.name === 'profile') { renderProfile(state.route.id); return; }
+  const feed = document.getElementById('feed');
+  if (feed) { feed.innerHTML = feedPostsHtml(state.posts); return; }
+  renderApp();
+}
 
-  var ALPHA = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-  var NS = 'https://ntfy.sh/';
-  var TOPIC = 'baherxo-';
-  var LINES = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
-  var $ = function(id){ return document.getElementById(id); };
-
-  var role = null;          // 'X' (creator) or 'O' (joiner)
-  var code = null;
-  var ws = null, pollTimer = null, pingTimer = null, retry = 0, lastId = null;
-  var peerAt = 0, netOk = false;
-  var seen = {};
-  var st = fresh();
-
-  function fresh(){
-    return { seq:0, ts:0, b:'.........', tr:'X', rd:1, status:'playing', w:'', sx:0, so:0, starter:'X' };
+/* ---------- boot ---------- */
+async function boot(){
+  if (!window.supabase) {
+    app.innerHTML = `<div class="auth"><div class="card"><h1>مش قادر يحمّل</h1><p class="lead">مكتبة Supabase مش وصلت. جرّب تعمل Refresh، أو اتأكد إن النت شغال.</p></div></div>`;
+    return;
   }
-
-  function toast(msg){
-    var t = $('toast');
-    t.textContent = msg;
-    t.classList.add('show');
-    clearTimeout(t._h);
-    t._h = setTimeout(function(){ t.classList.remove('show'); }, 2300);
+  if (CFG.url.indexOf('%%') === 0 || CFG.url.indexOf('YOUR-') === 0) {
+    app.innerHTML = `<div class="auth"><div class="card"><h1>الإعدادات ناقصة</h1><p class="lead">لازم نحط رابط المشروع والمفتاح بتاع Supabase في أول الملف (CFG).</p></div></div>`;
+    return;
   }
+  sb = window.supabase.createClient(CFG.url, CFG.key, { auth: { persistSession: true, autoRefreshToken: true } });
 
-  function newCode(){
-    var s = '';
-    for (var i = 0; i < 6; i++) s += ALPHA.charAt(Math.floor(Math.random() * ALPHA.length));
-    return s;
-  }
-
-  function gameLink(){ return location.origin + location.pathname + '#' + code; }
-
-  function pack(){
-    return { t:'state', q:st.seq, ts:st.ts, b:st.b, tr:st.tr, rd:st.rd,
-             st:st.status, w:st.w, sx:st.sx, so:st.so, sr:st.starter, f:role };
-  }
-
-  function send(obj){
-    if (!code) return;
-    obj.f = role;
-    fetch(NS + TOPIC + code, {
-      method:'POST',
-      headers:{ 'Content-Type':'text/plain' },
-      body: JSON.stringify(obj),
-      cache:'no-store'
-    }).then(function(r){
-      if (r.status === 429) toast('في رسايل كتير دلوقتي، استنى لحظة');
-      if (r.ok) netOk = true;
-    }).catch(function(){ netOk = false; });
-  }
-
-  function publishState(){
-    st.seq += 1;
-    st.ts = Date.now();
-    render();
-    send(pack());
-  }
-
-  function applyState(m){
-    var newer = (m.q > st.seq) || (m.q === st.seq && (m.ts || 0) > st.ts);
-    if (!newer) return;
-    st = { seq:m.q, ts:m.ts || 0, b:m.b, tr:m.tr, rd:m.rd || 1,
-           status:m.st, w:m.w || '', sx:m.sx || 0, so:m.so || 0, starter:m.sr || 'X' };
-    render();
-  }
-
-  function onRaw(raw){
-    if (!raw) return;
-    var m;
-    try { m = JSON.parse(raw); } catch (e) { return; }
-    if (!m || !m.t) return;
-    var fromPeer = !!m.f && m.f !== role;
-    if (fromPeer) peerAt = Date.now();
-    if (m.t === 'state') applyState(m);
-    else if (m.t === 'join' && role === 'X' && fromPeer) publishState();
-    render();
-  }
-
-  function connect(){
-    if (!code) return;
-    try {
-      ws = new WebSocket('wss://ntfy.sh/' + TOPIC + code + '/ws?since=all');
-    } catch (e) { startPoll(); return; }
-
-    ws.onopen = function(){
-      retry = 0; netOk = true; stopPoll(); ping(); render();
-    };
-    ws.onmessage = function(ev){
-      var d;
-      try { d = JSON.parse(ev.data); } catch (e) { return; }
-      if (d.event === 'message' && d.message && !seen[d.id]) {
-        seen[d.id] = 1; lastId = d.id; onRaw(d.message);
-      } else if (d.event === 'open') {
-        netOk = true; render();
-      }
-    };
-    ws.onclose = function(){
-      netOk = false; render();
-      retry += 1;
-      if (retry >= 3) startPoll();
-      setTimeout(connect, Math.min(1200 * retry, 8000));
-    };
-    ws.onerror = function(){ try { ws.close(); } catch (e) {} };
-  }
-
-  function startPoll(){
-    if (pollTimer || !code) return;
-    pollTimer = setInterval(function(){
-      var url = NS + TOPIC + code + '/json?poll=1&since=' + (lastId || 'all');
-      fetch(url, { cache:'no-store' }).then(function(r){ return r.text(); }).then(function(txt){
-        netOk = true;
-        txt.split('\n').forEach(function(line){
-          if (!line) return;
-          var d;
-          try { d = JSON.parse(line); } catch (e) { return; }
-          if (d.event === 'message' && d.message && !seen[d.id]) {
-            seen[d.id] = 1; lastId = d.id; onRaw(d.message);
-          }
-        });
-      }).catch(function(){ netOk = false; render(); });
-    }, 3500);
-  }
-
-  function stopPoll(){ if (pollTimer) { clearInterval(pollTimer); pollTimer = null; } }
-
-  function ping(){
-    if (document.visibilityState === 'hidden') return;
-    send({ t:'ping' });
-  }
-
-  /* ===== منطق اللعبة ===== */
-  function winnerOf(b){
-    for (var i = 0; i < LINES.length; i++){
-      var l = LINES[i];
-      if (b.charAt(l[0]) !== '.' && b.charAt(l[0]) === b.charAt(l[1]) && b.charAt(l[1]) === b.charAt(l[2])) return b.charAt(l[0]);
-    }
-    return '';
-  }
-
-  function winLine(b, w){
-    for (var i = 0; i < LINES.length; i++){
-      var l = LINES[i];
-      if (b.charAt(l[0]) === w && b.charAt(l[1]) === w && b.charAt(l[2]) === w) return l;
-    }
-    return [];
-  }
-
-  function move(i){
-    if (!role || st.status !== 'playing' || st.tr !== role || st.b.charAt(i) !== '.') return;
-    var b = st.b.split('');
-    b[i] = role;
-    st.b = b.join('');
-    var w = winnerOf(st.b);
-    if (w){
-      st.status = 'won'; st.w = w;
-      if (w === 'X') st.sx += 1; else st.so += 1;
-    } else if (st.b.indexOf('.') < 0){
-      st.status = 'draw';
-    } else {
-      st.tr = (st.tr === 'X') ? 'O' : 'X';
-    }
-    publishState();
-  }
-
-  function newRound(){
-    if (!role) return;
-    st.starter = (st.starter === 'X') ? 'O' : 'X';
-    st.b = '.........'; st.status = 'playing'; st.w = '';
-    st.tr = st.starter; st.rd += 1;
-    publishState();
-  }
-
-  /* ===== العرض ===== */
-  var cells = [];
-  (function buildBoard(){
-    var box = $('board');
-    for (var i = 0; i < 9; i++){
-      var c = document.createElement('button');
-      c.type = 'button';
-      c.className = 'cell';
-      c.setAttribute('data-i', String(i));
-      c.setAttribute('aria-label', 'مربع ' + (i + 1));
-      c.addEventListener('click', function(){
-        move(parseInt(this.getAttribute('data-i'), 10));
-      });
-      box.appendChild(c);
-      cells.push(c);
-    }
-  })();
-
-  function renderBoard(){
-    var hl = st.status === 'won' ? winLine(st.b, st.w) : [];
-    for (var i = 0; i < 9; i++){
-      var c = cells[i];
-      var v = st.b.charAt(i);
-      c.textContent = (v === '.') ? '' : v;
-      var cls = 'cell';
-      if (v === 'X') cls += ' x';
-      if (v === 'O') cls += ' o';
-      if (hl.indexOf(i) >= 0) cls += ' win';
-      var playable = role && st.status === 'playing' && st.tr === role && v === '.';
-      if (playable) cls += ' turnable';
-      c.className = cls;
-      c.disabled = !playable;
-    }
-  }
-
-  function statusText(){
-    if (st.status === 'won') return (st.w === role) ? 'كسبت! 🎉' : 'صاحبك كسب 😅';
-    if (st.status === 'draw') return 'تعادل — مفيش فايز';
-    if (!role) return 'ابدأ لعبة';
-    return (st.tr === role) ? 'دورك' : 'دور صاحبك…';
-  }
-
-  function render(){
-    var peerHere = (Date.now() - peerAt) < 150000;
-    var live = netOk && peerHere;
-
-    $('lobby').classList.toggle('hidden', !!role);
-    if (!role) { $('room').classList.add('hidden'); $('game').classList.add('hidden'); return; }
-
-    var waiting = (role === 'X' && !peerHere && st.b === '.........');
-    $('room').classList.toggle('hidden', !waiting);
-    $('game').classList.toggle('hidden', waiting);
-
-    $('roomDot').className = 'dot' + (netOk ? ' on' : '');
-    $('roomStatus').textContent = netOk ? 'مستني صاحبك يدخل… (الكود شغال)' : 'بحاول أوصل للسيرفر…';
-
-    if (waiting) return;
-
-    $('dot').className = 'dot' + (live ? ' on' : '');
-    $('statusTxt').textContent = statusText();
-    $('meSym').textContent = role;
-    $('peerSym').textContent = (role === 'X') ? 'O' : 'X';
-    $('myScore').textContent = (role === 'X') ? st.sx : st.so;
-    $('peerScore').textContent = (role === 'X') ? st.so : st.sx;
-    renderBoard();
-  }
-
-  /* ===== المشاركة ===== */
-  function copyText(txt){
-    function fallback(){
-      var ta = document.createElement('textarea');
-      ta.value = txt;
-      ta.setAttribute('readonly', '');
-      ta.style.position = 'fixed';
-      ta.style.top = '-1000px';
-      document.body.appendChild(ta);
-      ta.select();
-      var ok = false;
-      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
-      document.body.removeChild(ta);
-      toast(ok ? 'اتنسخ ✅' : 'مش قادر أنسخ، انسخ اللينك من العنوان');
-    }
-    if (navigator.clipboard && navigator.clipboard.writeText){
-      navigator.clipboard.writeText(txt).then(function(){ toast('اتنسخ ✅'); }, fallback);
-    } else { fallback(); }
-  }
-
-  function shareWhats(){
-    var msg = 'تعالى نلعب إكس أو 🎮 الكود: ' + code + '\n' + gameLink();
-    window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank');
-  }
-
-  /* ===== التشغيل ===== */
-  function start(r, c){
-    role = r;
-    code = c;
-    st = fresh();
-    try { localStorage.setItem('xo_role_' + c, r); } catch (e) {}
-    try { history.replaceState(null, '', '#' + c); } catch (e) { location.hash = c; }
-    $('codeShow').textContent = c;
-    $('lobbyErr').textContent = '';
-    connect();
-    if (r === 'X') publishState();
-    else send({ t:'join' });
-    render();
-  }
-
-  function joinFromInput(){
-    var v = ($('codeInput').value || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
-    if (v.length !== 6){
-      $('lobbyErr').textContent = 'الكود ٦ حروف — اتأكد منه وحاول تاني';
-      return;
-    }
-    start('O', v);
-  }
-
-  $('createBtn').addEventListener('click', function(){ start('X', newCode()); });
-  $('joinBtn').addEventListener('click', joinFromInput);
-  $('codeInput').addEventListener('input', function(){
-    this.value = this.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
-    $('lobbyErr').textContent = '';
-  });
-  $('codeInput').addEventListener('keydown', function(e){
-    if (e.key === 'Enter') joinFromInput();
-  });
-  $('copyBtn').addEventListener('click', function(){ copyText(gameLink()); });
-  $('inviteBtn').addEventListener('click', function(){ copyText(gameLink()); });
-  $('waBtn').addEventListener('click', shareWhats);
-  $('newBtn').addEventListener('click', newRound);
-  $('freshLink').addEventListener('click', function(e){
-    e.preventDefault();
-    start('X', newCode());
-  });
-
-  pingTimer = setInterval(ping, 60000);
-  setInterval(function(){ render(); }, 5000);
-  document.addEventListener('visibilitychange', function(){
-    if (document.visibilityState === 'visible'){ ping(); render(); }
-  });
-
-  (function init(){
-    var h = (location.hash || '').replace('#', '').trim().toUpperCase();
-    if (/^[A-Z0-9]{6}$/.test(h)){
-      var saved = null;
-      try { saved = localStorage.getItem('xo_role_' + h); } catch (e) {}
-      start(saved === 'X' ? 'X' : 'O', h);
+  try {
+    await loadSession();
+    if (state.me) {
+      await loadAll();
+      render();
+      startAutoRefresh();
     } else {
       render();
     }
-  })();
-})();
+  } catch (e) {
+    app.innerHTML = `<div class="auth"><div class="card"><h1>في مشكلة</h1><p class="lead">${esc(e.message || e)}</p></div></div>`;
+  }
+
+  sb.auth.onAuthStateChange(async (event) => {
+    if (event === 'SIGNED_OUT') { state.me = null; state.myProfile = null; render(); }
+  });
+}
+
+let refreshTimer = null;
+function startAutoRefresh(){
+  if (refreshTimer) clearInterval(refreshTimer);
+  refreshTimer = setInterval(async () => {
+    if (document.hidden || !state.me) return;
+    try {
+      await loadAll();
+      rerenderPostList();
+    } catch (e) {}
+  }, 60000);
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click', async (ev) => {
+  const el = ev.target.closest('[data-act]');
+  if (!el) return;
+  const act = el.getAttribute('data-act');
+  const id = el.getAttribute('data-id');
+
+  if (act === 'authmode') {
+    state.authMode = el.getAttribute('data-mode');
+    renderAuth();
+    return;
+  }
+
+  if (act === 'profile') { state.route = {name:'profile', id}; renderProfile(id); window.scrollTo(0,0); return; }
+  if (act === 'myprofile') { state.route = {name:'profile', id: state.me.id}; renderProfile(state.me.id); window.scrollTo(0,0); return; }
+  if (act === 'home') { state.route = {name:'feed'}; renderApp(); window.scrollTo(0,0); return; }
+
+  if (act === 'refresh') {
+    try { await loadAll(); rerenderPostList(); toast('اتحدّث'); } catch (e) { toast('مش قادر يحدّث'); }
+    return;
+  }
+
+  if (act === 'post') {
+    const ta = document.getElementById('composerText');
+    const text = (ta && ta.value || '').trim();
+    if (!text && !state.composerFile) { toast('اكتب حاجة الأول'); return; }
+    el.disabled = true; el.textContent = 'بنشر…';
+    try {
+      await createPost(text, state.composerFile);
+      state.composerFile = null;
+      await loadAll();
+      state.route = {name:'feed'};
+      renderApp();
+      toast('اتنشر ✓');
+    } catch (e) {
+      toast('مش قادر ينشر: ' + (e.message || ''));
+      el.disabled = false; el.textContent = 'انشر';
+    }
+    return;
+  }
+
+  if (act === 'like') {
+    const wasOn = el.classList.contains('on');
+    try {
+      await toggleLike(id);
+      await loadAll();
+      rerenderPostList();
+    } catch (e) { toast('مش قادر: ' + (e.message || '')); }
+    return;
+  }
+
+  if (act === 'focuscomment') {
+    const art = el.closest('.post');
+    const inp = art && art.querySelector('.cform input');
+    if (inp) { inp.focus(); inp.scrollIntoView({block:'center', behavior:'smooth'}); }
+    return;
+  }
+
+  if (act === 'delpost') {
+    if (!confirm('تمسح البوست ده؟')) return;
+    try { await deletePost(id); await loadAll(); rerenderPostList(); toast('اتمسح'); }
+    catch (e) { toast('مش قادر يمسح: ' + (e.message || '')); }
+    return;
+  }
+
+  if (act === 'delcomment') {
+    try { await deleteComment(id); await loadAll(); rerenderPostList(); }
+    catch (e) { toast('مش قادر يمسح: ' + (e.message || '')); }
+    return;
+  }
+
+  if (act === 'logout') {
+    try { await sb.auth.signOut(); } catch (e) {}
+    state.me = null; state.myProfile = null; state.profiles = {}; state.posts = [];
+    state.likes = []; state.comments = []; state.route = {name:'feed'};
+    if (refreshTimer) clearInterval(refreshTimer);
+    renderAuth();
+    return;
+  }
+
+  if (act === 'editprofile') {
+    document.getElementById('editBox').classList.remove('hidden');
+    return;
+  }
+  if (act === 'canceledit') {
+    document.getElementById('editBox').classList.add('hidden');
+    return;
+  }
+  if (act === 'saveprofile') {
+    const name = (document.getElementById('editName').value || '').trim();
+    const file = document.getElementById('editFile').files[0] || null;
+    if (!name) { toast('الاسم مطلوب'); return; }
+    el.disabled = true; el.textContent = 'بيحفظ…';
+    try {
+      await updateMyProfile(name, file);
+      await loadAll();
+      renderProfile(state.me.id);
+      toast('اتحفظ ✓');
+    } catch (e) {
+      toast('مش قادر يحفظ: ' + (e.message || ''));
+      el.disabled = false; el.textContent = 'حفظ';
+    }
+    return;
+  }
+});
+
+document.addEventListener('change', (ev) => {
+  if (ev.target.id === 'composerFile') {
+    const f = ev.target.files[0] || null;
+    state.composerFile = f;
+    const box = document.getElementById('composerPreview');
+    if (!box) return;
+    if (!f) { box.innerHTML = ''; return; }
+    const url = URL.createObjectURL(f);
+    box.innerHTML = `<div class="preview"><img src="${url}" alt=""><button type="button" data-act="clearfile">✕</button></div>`;
+  }
+});
+
+document.addEventListener('click', (ev) => {
+  const el = ev.target.closest('[data-act="clearfile"]');
+  if (!el) return;
+  state.composerFile = null;
+  const box = document.getElementById('composerPreview');
+  if (box) box.innerHTML = '';
+  const inp = document.getElementById('composerFile');
+  if (inp) inp.value = '';
+});
+
+document.addEventListener('submit', async (ev) => {
+  // login / signup
+  if (ev.target.id === 'authForm') {
+    ev.preventDefault();
+    const f = ev.target;
+    const btn = document.getElementById('authBtn');
+    const msg = document.getElementById('authMsg');
+    const email = (f.email.value || '').trim();
+    const password = f.password.value || '';
+    msg.innerHTML = '';
+    btn.disabled = true; btn.textContent = 'لحظة…';
+    try {
+      if (state.authMode === 'up') {
+        const name = (f.name.value || '').trim();
+        if (!name) throw new Error('اكتب اسمك');
+        const { data, error } = await sb.auth.signUp({ email, password, options: { data: { display_name: name } } });
+        if (error) throw error;
+        if (!data.session) {
+          msg.innerHTML = `<div class="msg ok">الحساب اتعمل، بس محتاج تأكيد الإيميل. ابعت لأدمن الموقع يفعل الحساب.</div>`;
+          btn.disabled = false; btn.textContent = 'إنشاء الحساب';
+          return;
+        }
+      } else {
+        const { error } = await sb.auth.signInWithPassword({ email, password });
+        if (error) throw error;
+      }
+      await loadSession();
+      await loadAll();
+      state.route = {name:'feed'};
+      render();
+      startAutoRefresh();
+    } catch (e) {
+      msg.innerHTML = `<div class="msg err">${esc(e.message || 'حصل خطأ')}</div>`;
+      btn.disabled = false; btn.textContent = state.authMode === 'up' ? 'إنشاء الحساب' : 'دخول';
+    }
+    return;
+  }
+
+  // add comment
+  if (ev.target.classList.contains('cform')) {
+    ev.preventDefault();
+    const form = ev.target;
+    const postId = form.getAttribute('data-post');
+    const input = form.querySelector('input');
+    const body = (input.value || '').trim();
+    if (!body) return;
+    input.value = '';
+    try {
+      await addComment(postId, body);
+      await loadAll();
+      rerenderPostList();
+    } catch (e) { toast('مش قادر يعلّق: ' + (e.message || '')); }
+    return;
+  }
+});
+
+/* logout: long-press / secondary — keep it discoverable in profile page */
+document.addEventListener('dblclick', () => {});
+document.addEventListener('keydown', (ev) => {
+  if (ev.key === 'Escape' && state.route.name === 'profile') { state.route = {name:'feed'}; renderApp(); }
+});
+
+boot();
 </script>
 </body>
 </html>
