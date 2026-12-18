@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>صحاب — لوحة التحكم</title>
+<meta name="theme-color" content="#1b3a5c">
+<meta name="robots" content="noindex">
+<style>
+  :root{
+    --navy:#1b3a5c; --accent:#0f7a6c; --text:#1c2329; --muted:#65717d;
+    --line:#e3e8ee; --bg:#eff1f4; --card:#fff; --danger:#b3261e; --warn:#a35b00;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);min-height:100vh;font-family:"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;direction:rtl;-webkit-font-smoothing:antialiased}
+  img{max-width:100%;display:block}
+  button{font-family:inherit;cursor:pointer}
+  .hidden{display:none !important}
+  header{position:sticky;top:0;z-index:30;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px;padding:9px 14px}
+  .logo{display:flex;align-items:center;gap:9px;font-weight:800;font-size:16px;color:var(--navy)}
+  .logo .mark{width:32px;height:32px;border-radius:9px;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:center;font-size:15px}
+  .logo small{font-weight:600;font-size:11.5px;color:var(--muted);background:#eef3f7;border-radius:999px;padding:3px 8px}
+  .spacer{flex:1}
+  .iconbtn{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 12px;font-size:12.5px;color:var(--navy);text-decoration:none}
+  .iconbtn:hover{background:#f7faf9}
+  .wrap{max-width:760px;margin:0 auto;padding:12px 12px 70px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 1px 2px rgba(20,35,50,.04)}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+  .stat{padding:12px 8px;text-align:center}
+  .stat b{display:block;font-size:20px;color:var(--navy)}
+  .stat span{font-size:11.5px;color:var(--muted)}
+  .tabs{display:flex;background:#e6ebf0;border-radius:12px;padding:4px;margin-bottom:12px;gap:4px}
+  .tabs button{flex:1;border:0;background:none;padding:10px 6px;border-radius:9px;font-size:13px;font-weight:700;color:var(--muted)}
+  .tabs button.on{background:#fff;color:var(--navy);box-shadow:0 1px 2px rgba(20,35,50,.08)}
+  .item{padding:12px 14px;margin-bottom:10px}
+  .row{display:flex;align-items:center;gap:10px}
+  .avatar{width:38px;height:38px;border-radius:50%;object-fit:cover;background:#dfe5ea;flex:0 0 auto}
+  .name{font-weight:700;font-size:14px;color:var(--navy)}
+  .meta{font-size:11.5px;color:var(--muted);margin-top:2px;line-height:1.6}
+  .body{font-size:14px;line-height:1.75;white-space:pre-wrap;word-break:break-word;margin:9px 0 0}
+  .thumb{max-height:220px;object-fit:cover;border-radius:10px;margin-top:9px;border:1px solid var(--line)}
+  .pill{font-size:11px;border-radius:999px;padding:2px 8px;background:#eef3f7;color:var(--muted);font-weight:700}
+  .pill.adm{background:#e6f2ef;color:var(--accent)}
+  .pill.blk{background:#fdecea;color:var(--danger)}
+  .btn{border:0;border-radius:10px;padding:8px 13px;font-size:12.5px;font-weight:700;display:inline-flex;align-items:center;gap:6px}
+  .btn-danger{background:#fdecea;color:var(--danger)}
+  .btn-danger:hover{background:#fbdcd8}
+  .btn-ghost{background:#fff;color:var(--navy);border:1px solid var(--line)}
+  .btn-ghost:hover{background:#f7faf9}
+  .btn-accent{background:var(--accent);color:#fff}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .comments{margin-top:10px;border-top:1px dashed var(--line);padding-top:6px}
+  .cmt{display:flex;align-items:flex-start;gap:8px;padding:6px 0}
+  .cmt .bubble{flex:1;background:#f4f6f8;border-radius:10px;padding:6px 10px}
+  .cmt .who{font-size:12px;font-weight:700;color:var(--navy)}
+  .cmt .txt{font-size:13px;line-height:1.6;white-space:pre-wrap;word-break:break-word}
+  .cmt button{border:0;background:none;color:#9aa5b1;font-size:13px;padding:2px 4px}
+  .empty{text-align:center;padding:30px 18px;color:var(--muted);font-size:13.5px;line-height:1.8}
+  .note{font-size:12.5px;line-height:1.8;color:var(--muted);padding:12px 14px}
+  .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#1c2329;color:#fff;font-size:13px;padding:10px 18px;border-radius:999px;z-index:60;max-width:90vw;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.2)}
+  .center{max-width:420px;margin:10vh auto 40px;padding:0 14px}
+  .center .card{padding:22px 20px;text-align:center}
+  .center h1{font-size:19px;color:var(--navy);margin:0 0 8px}
+  .center p{font-size:13.5px;color:var(--muted);line-height:1.8;margin:0 0 16px}
+  .loader{text-align:center;padding:50px 0;color:var(--muted);font-size:13px}
+  .spin{width:22px;height:22px;border:2.5px solid var(--line);border-top-color:var(--accent);border-radius:50%;margin:0 auto 10px;animation:s .8s linear infinite}
+  @keyframes s{to{transform:rotate(360deg)}}
+  footer{text-align:center;font-size:11.5px;color:#9aa5b1;padding:16px 0 4px}
+  @media (max-width:520px){ .stats{grid-template-columns:repeat(2,1fr)} }
+</style>
+</head>
+<body>
+<div id="app"><div class="loader"><div class="spin"></div>لحظة…</div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script>
+/* ============================================================
+   صحاب — لوحة التحكم (لصاحب الموقع بس)
+   كل الصلاحيات متطبقة في الداتا بيز (RLS + دوال أدمن)،
+   فحتى لو حد فتح الصفحة دي مش هيقدر يمسح أو يشوف حاجة.
+   ============================================================ */
+const CFG = {
+  url: "https://nqimjwqtdikzsywqbyvw.supabase.co",
+  key: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5xaW1qd3F0ZGlrenN5d3FieXZ3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc2MTAzOTgsImV4cCI6MjExMzE4NjM5OH0.v6XKm7YafArbx68ullVU-0rnhkoxumk-nLLuLWAJXJ0"
+};
+
+const app = document.getElementById('app');
+const sb = window.supabase.createClient(CFG.url, CFG.key, { auth: { persistSession: true, autoRefreshToken: true } });
+
+const S = { me:null, profile:null, members:[], posts:[], comments:[], likes:[], settings:{}, tab:'posts', ready:false };
+
+const esc = (s) => String(s == null ? '' : s)
+  .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+  .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+
+function toast(text){
+  const old = document.querySelector('.toast'); if (old) old.remove();
+  const d = document.createElement('div'); d.className = 'toast'; d.textContent = text;
+  document.body.appendChild(d);
+  setTimeout(()=>{ d.remove(); }, 3200);
+}
+
+function timeAgo(iso){
+  const d = new Date(iso), now = Date.now(), s = Math.floor((now - d.getTime())/1000);
+  if (s < 60) return 'دلوقتي';
+  const m = Math.floor(s/60); if (m < 60) return 'من ' + m + ' دقيقة';
+  const h = Math.floor(m/60); if (h < 24) return 'من ' + h + ' ساعة';
+  const dy = Math.floor(h/24); if (dy < 30) return 'من ' + dy + ' يوم';
+  return d.toLocaleDateString('ar-EG', {day:'numeric', month:'long', year:'numeric'});
+}
+
+function initials(name){ const n = (name||'').trim(); return n ? n.slice(0,1) : '؟'; }
+function avatarUrl(m){
+  if (m && m.avatar_url) return m.avatar_url;
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80"><rect width="80" height="80" fill="#dfe5ea"/><text x="50%" y="55%" font-size="36" text-anchor="middle" fill="#1b3a5c" font-family="Arial">' + esc(initials(m && m.display_name)) + '</text></svg>';
+  return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+}
+function memberOf(id){ return S.members.find(m => m.id === id) || {id:id, display_name:'مستخدم', avatar_url:null}; }
+
+/* ---------- data ---------- */
+async function loadData(){
+  const [mem, po, co, li, se] = await Promise.all([
+    sb.rpc('admin_members'),
+    sb.from('posts').select('id, author, body, image_url, created_at').order('created_at', {ascending:false}).limit(300),
+    sb.from('comments').select('id, post_id, author, body, created_at').order('created_at', {ascending:true}).limit(2000),
+    sb.from('likes').select('post_id, user_id'),
+    sb.from('app_settings').select('key, value')
+  ]);
+  const err = mem.error || po.error || co.error || li.error || se.error;
+  if (err) throw err;
+  S.members = mem.data || [];
+  S.posts = po.data || [];
+  S.comments = co.data || [];
+  S.likes = li.data || [];
+  S.settings = {};
+  (se.data || []).forEach(r => { S.settings[r.key] = r.value; });
+}
+
+/* ---------- actions ---------- */
+async function delPost(id){
+  if (!confirm('تمسح البوست ده وكل تعليقاته؟')) return;
+  const post = S.posts.find(p => p.id === id);
+  const { error } = await sb.from('posts').delete().eq('id', id);
+  if (error) { toast('مش قادر يمسح: ' + error.message); return; }
+  if (post && post.image_url) {
+    const path = String(post.image_url).split('/photos/')[1];
+    if (path) { try { await sb.storage.from('photos').remove([decodeURIComponent(path)]); } catch (e) {} }
+  }
+  await refresh();
+  toast('البوست اتمسح ✓');
+}
+
+async function delComment(id){
+  const { error } = await sb.from('comments').delete().eq('id', id);
+  if (error) { toast('مش قادر يمسح: ' + error.message); return; }
+  await refresh();
+  toast('التعليق اتمسح ✓');
+}
+
+async function delPostComments(postId){
+  const n = S.comments.filter(c => c.post_id === postId).length;
+  if (!confirm('تمسح كل التعليقات (' + n + ') على البوست ده؟')) return;
+  const { error } = await sb.from('comments').delete().eq('post_id', postId);
+  if (error) { toast('مش قادر يمسح: ' + error.message); return; }
+  await refresh();
+  toast('التعليقات اتمسحت ✓');
+}
+
+async function purgeUser(id){
+  const m = memberOf(id);
+  if (!confirm('تمسح كل بوستات وتعليقات «' + m.display_name + '»؟ الخطوة دي مش بترجع.')) return;
+  const { error } = await sb.rpc('admin_purge_user', { target: id });
+  if (error) { toast('مش قادر: ' + error.message); return; }
+  await refresh();
+  toast('اتمسح محتواه كله ✓');
+}
+
+async function setBlocked(id, val){
+  const m = memberOf(id);
+  if (!confirm(val ? 'توقف «' + m.display_name + '»؟ مش هيقدر يشوف أو يكتب حاجة لحد ما ترجعه.' : 'ترجّع «' + m.display_name + '» تاني؟')) return;
+  const { error } = await sb.rpc('admin_set_blocked', { target: id, val: !!val });
+  if (error) { toast('مش قادر: ' + error.message); return; }
+  await refresh();
+  toast(val ? 'الحساب اتوقف ✓' : 'الحساب رجع ✓');
+}
+
+async function setSignups(open){
+  const { error } = await sb.rpc('admin_set_signups', { open: !!open });
+  if (error) { toast('مش قادر: ' + error.message); return; }
+  await refresh();
+  toast(open ? 'التسجيل فتح ✓' : 'التسجيل اتقفل ✓');
+}
+
+async function refresh(){
+  try { await loadData(); render(); } catch (e) { toast('مش قادر يجيب البيانات: ' + (e.message || '')); }
+}
+
+/* ---------- views ---------- */
+function renderLoader(){ app.innerHTML = '<div class="loader"><div class="spin"></div>لحظة…</div>'; }
+
+function renderSignedOut(){
+  app.innerHTML = `
+  <div class="center">
+    <div class="card">
+      <h1>محتاج تسجل دخول الأول</h1>
+      <p>افتح الموقع وسجّل دخول بحسابك، وبعدين ارجع للصفحة دي.</p>
+      <a class="btn btn-accent" href="/">افتح الموقع</a>
+    </div>
+  </div>`;
+}
+
+function renderDenied(){
+  app.innerHTML = `
+  <div class="center">
+    <div class="card">
+      <h1>الصفحة دي لصاحب الموقع بس</h1>
+      <p>الحساب اللي داخل دلوقتي مش حساب الأدمن، فمفيش حاجة تتعمل هنا.</p>
+      <a class="btn btn-ghost" href="/">ارجع للموقع</a>
+    </div>
+  </div>`;
+}
+
+function headerHtml(){
+  return `<header>
+    <div class="logo"><span class="mark">ص</span> صحاب <small>لوحة التحكم</small></div>
+    <div class="spacer"></div>
+    <a class="iconbtn" href="/">الموقع</a>
+    <button class="iconbtn" data-act="logout">خروج</button>
+  </header>`;
+}
+
+function commentsHtml(postId){
+  const cs = S.comments.filter(c => c.post_id === postId);
+  if (!cs.length) return '';
+  return `<div class="comments">` + cs.map(c => {
+    const a = memberOf(c.author);
+    return `<div class="cmt">
+      <img class="avatar" style="width:28px;height:28px" src="${esc(avatarUrl(a))}" alt="">
+      <div class="bubble"><div class="who">${esc(a.display_name)}</div><div class="txt">${esc(c.body)}</div></div>
+      <button data-act="delcomment" data-id="${c.id}" title="امسح التعليق">✕</button>
+    </div>`;
+  }).join('') + `</div>`;
+}
+
+function postsHtml(){
+  if (!S.posts.length) return `<div class="card empty">مفيش بوستات دلوقتي.</div>`;
+  return S.posts.map(p => {
+    const a = memberOf(p.author);
+    const likes = S.likes.filter(l => l.post_id === p.id).length;
+    const cs = S.comments.filter(c => c.post_id === p.id).length;
+    return `<div class="card item">
+      <div class="row">
+        <img class="avatar" src="${esc(avatarUrl(a))}" alt="">
+        <div>
+          <div class="name">${esc(a.display_name)}</div>
+          <div class="meta">${esc(timeAgo(p.created_at))} · ♥ ${likes} · ${cs} تعليق</div>
+        </div>
+        <div class="spacer"></div>
+        <button class="btn btn-danger" data-act="delpost" data-id="${p.id}">مسح البوست</button>
+      </div>
+      ${p.body ? `<div class="body">${esc(p.body)}</div>` : ''}
+      ${p.image_url ? `<a href="${esc(p.image_url)}" target="_blank" rel="noopener"><img class="thumb" src="${esc(p.image_url)}" alt=""></a>` : ''}
+      ${cs ? `<div class="acts"><button class="btn btn-ghost" data-act="delcomments" data-id="${p.id}">مسح كل التعليقات (${cs})</button></div>` : ''}
+      ${commentsHtml(p.id)}
+    </div>`;
+  }).join('');
+}
+
+function membersHtml(){
+  if (!S.members.length) return `<div class="card empty">مفيش أعضاء لسه.</div>`;
+  return S.members.map(m => `<div class="card item">
+    <div class="row">
+      <img class="avatar" src="${esc(avatarUrl(m))}" alt="">
+      <div>
+        <div class="name">${esc(m.display_name)}
+          ${m.role === 'admin' ? '<span class="pill adm">أدمن</span>' : ''}
+          ${m.blocked ? '<span class="pill blk">موقوف</span>' : ''}
+        </div>
+        <div class="meta">${esc(m.email || '')}<br>انضم ${esc(timeAgo(m.joined))} · ${m.posts} بوست · ${m.comments} تعليق · ${m.likes} لايك</div>
+      </div>
+    </div>
+    <div class="acts">
+      <button class="btn btn-danger" data-act="purge" data-id="${m.id}" ${m.role === 'admin' ? 'disabled' : ''}>مسح كل محتواه</button>
+      <button class="btn btn-ghost" data-act="block" data-id="${m.id}" data-val="${m.blocked ? '0' : '1'}" ${m.role === 'admin' ? 'disabled' : ''}>${m.blocked ? 'رجّعه تاني' : 'إيقاف الحساب'}</button>
+    </div>
+  </div>`).join('');
+}
+
+function settingsHtml(){
+  const open = !!(S.settings.signups_open && S.settings.signups_open.open);
+  const emails = (S.settings.admins && S.settings.admins.emails) || [];
+  return `
+  <div class="card item">
+    <div class="row">
+      <div>
+        <div class="name">التسجيل في الموقع</div>
+        <div class="meta">${open ? 'مفتوح: أي حد معاه اللينك يقدر يعمل حساب.' : 'مقفول: مفيش حد جديد يقدر يعمل حساب.'}</div>
+      </div>
+      <div class="spacer"></div>
+      <button class="btn ${open ? 'btn-danger' : 'btn-accent'}" data-act="signups" data-val="${open ? '0' : '1'}">${open ? 'اقفل التسجيل' : 'افتح التسجيل'}</button>
+    </div>
+  </div>
+  <div class="card item">
+    <div class="name">حسابات الأدمن</div>
+    <div class="meta">${emails.length ? emails.map(e => esc(e)).join('<br>') : 'مفيش'}</div>
+    <div class="note">أي حساب بيسجل بالإيميلات دي بياخد صلاحية الأدمن أوتوماتيك. لو هتستخدم إيميل تاني، قول لباهر يضيفه.</div>
+  </div>
+  <div class="card item">
+    <div class="name">مسح حساب نهائي</div>
+    <div class="note">«إيقاف الحساب» بيمنعه من الموقع كله وبيشيل محتواه. لو عايز تمسح الحساب نفسه خالص، من داشبورد Supabase: Authentication → Users → اختار الحساب → Delete user.</div>
+  </div>`;
+}
+
+function render(){
+  if (!S.me) return renderSignedOut();
+  if (!S.profile || S.profile.role !== 'admin') return renderDenied();
+  const tab = S.tab;
+  app.innerHTML = `
+  ${headerHtml()}
+  <div class="wrap">
+    <div class="stats">
+      <div class="card stat"><b>${S.members.length}</b><span>عضو</span></div>
+      <div class="card stat"><b>${S.posts.length}</b><span>بوست</span></div>
+      <div class="card stat"><b>${S.comments.length}</b><span>تعليق</span></div>
+      <div class="card stat"><b>${S.likes.length}</b><span>لايك</span></div>
+    </div>
+    <div class="tabs">
+      <button data-act="tab" data-id="posts" class="${tab === 'posts' ? 'on' : ''}">البوستات</button>
+      <button data-act="tab" data-id="members" class="${tab === 'members' ? 'on' : ''}">الأعضاء</button>
+      <button data-act="tab" data-id="settings" class="${tab === 'settings' ? 'on' : ''}">الإعدادات</button>
+    </div>
+    <div id="panel">
+      ${tab === 'posts' ? postsHtml() : tab === 'members' ? membersHtml() : settingsHtml()}
+    </div>
+    <footer>صحاب · لوحة التحكم</footer>
+  </div>`;
+}
+
+/* ---------- boot ---------- */
+async function boot(){
+  if (!window.supabase) { app.innerHTML = '<div class="loader">مش قادر يحمّل مكتبة Supabase. جرّب Refresh.</div>'; return; }
+  try {
+    const { data } = await sb.auth.getUser();
+    S.me = (data && data.user) || null;
+    if (!S.me) { render(); return; }
+    const pr = await sb.from('profiles').select('id, display_name, role, blocked').eq('id', S.me.id).maybeSingle();
+    S.profile = pr.data || null;
+    if (!S.profile || S.profile.role !== 'admin') { render(); return; }
+    await loadData();
+    S.ready = true;
+    render();
+  } catch (e) {
+    app.innerHTML = `<div class="center"><div class="card"><h1>في مشكلة</h1><p>${esc(e.message || e)}</p><a class="btn btn-ghost" href="/">ارجع للموقع</a></div></div>`;
+  }
+}
+
+document.addEventListener('click', async (ev) => {
+  const el = ev.target.closest('[data-act]');
+  if (!el) return;
+  const act = el.getAttribute('data-act');
+  const id = el.getAttribute('data-id');
+
+  if (act === 'tab') { S.tab = id; render(); return; }
+  if (act === 'logout') { try { await sb.auth.signOut(); } catch (e) {} S.me = null; S.profile = null; render(); return; }
+  if (act === 'delpost') { await delPost(id); return; }
+  if (act === 'delcomment') { await delComment(id); return; }
+  if (act === 'delcomments') { await delPostComments(id); return; }
+  if (act === 'purge') { await purgeUser(id); return; }
+  if (act === 'block') { await setBlocked(id, el.getAttribute('data-val') === '1'); return; }
+  if (act === 'signups') { await setSignups(el.getAttribute('data-val') === '1'); return; }
+});
+
+boot();
+</script>
+</body>
+</html>
