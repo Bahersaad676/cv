@@ -271,3 +271,190 @@ where u.id = p.id
               where s.key='admins' and lower(e.mail) = lower(u.email));
 
 notify pgrst, 'reload schema';
+-- صحاب — المرحلة 2: ردود على التعليقات + إشعارات + أصدقاء + شات خاص
+create extension if not exists pgcrypto;
+
+-- ===================== 1) ردود على التعليقات =====================
+alter table public.comments add column if not exists parent_id uuid references public.comments(id) on delete cascade;
+create index if not exists comments_parent_idx on public.comments (parent_id);
+
+-- ===================== 2) الإشعارات =====================
+create table if not exists public.notifications (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references public.profiles(id) on delete cascade,
+  actor uuid not null references public.profiles(id) on delete cascade,
+  kind text not null check (kind in ('comment','reply','like','friend_request','friend_accept')),
+  post_id uuid references public.posts(id) on delete cascade,
+  comment_id uuid references public.comments(id) on delete cascade,
+  read boolean not null default false,
+  created_at timestamptz not null default now(),
+  check (user_id <> actor)
+);
+create index if not exists notifications_user_idx on public.notifications (user_id, created_at desc);
+
+-- ===================== 3) الأصدقاء =====================
+create table if not exists public.friendships (
+  requester uuid not null references public.profiles(id) on delete cascade,
+  addressee uuid not null references public.profiles(id) on delete cascade,
+  status text not null default 'pending' check (status in ('pending','accepted')),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  primary key (requester, addressee),
+  check (requester <> addressee)
+);
+create index if not exists friendships_addressee_idx on public.friendships (addressee);
+
+create or replace function public.are_friends(a uuid, b uuid)
+returns boolean language sql stable security definer set search_path = public as $$
+  select exists (
+    select 1 from public.friendships f
+    where f.status = 'accepted'
+      and ((f.requester = a and f.addressee = b) or (f.requester = b and f.addressee = a))
+  );
+$$;
+
+-- ===================== 4) الرسايل الخاصة =====================
+create table if not exists public.messages (
+  id uuid primary key default gen_random_uuid(),
+  sender uuid not null references public.profiles(id) on delete cascade,
+  recipient uuid not null references public.profiles(id) on delete cascade,
+  body text not null check (length(btrim(body)) > 0),
+  created_at timestamptz not null default now(),
+  read_at timestamptz,
+  check (sender <> recipient)
+);
+create index if not exists messages_pair_idx on public.messages (sender, recipient, created_at desc);
+create index if not exists messages_recipient_idx on public.messages (recipient, read_at);
+
+-- ===================== 5) تريجرز الإشعارات =====================
+create or replace function public.notify_on_comment()
+returns trigger language plpgsql security definer set search_path = public as $$
+declare post_author uuid; parent_author uuid;
+begin
+  select p.author into post_author from public.posts p where p.id = new.post_id;
+  if new.parent_id is not null then
+    select c.author into parent_author from public.comments c where c.id = new.parent_id;
+    if parent_author is not null and parent_author <> new.author then
+      insert into public.notifications (user_id, actor, kind, post_id, comment_id)
+      values (parent_author, new.author, 'reply', new.post_id, new.id);
+    end if;
+    if post_author is not null and post_author <> new.author and post_author is distinct from parent_author then
+      insert into public.notifications (user_id, actor, kind, post_id, comment_id)
+      values (post_author, new.author, 'comment', new.post_id, new.id);
+    end if;
+  else
+    if post_author is not null and post_author <> new.author then
+      insert into public.notifications (user_id, actor, kind, post_id, comment_id)
+      values (post_author, new.author, 'comment', new.post_id, new.id);
+    end if;
+  end if;
+  return new;
+end $$;
+
+drop trigger if exists notify_comment on public.comments;
+create trigger notify_comment after insert on public.comments for each row execute function public.notify_on_comment();
+
+create or replace function public.notify_on_like()
+returns trigger language plpgsql security definer set search_path = public as $$
+declare post_author uuid;
+begin
+  select p.author into post_author from public.posts p where p.id = new.post_id;
+  if post_author is not null and post_author <> new.user_id then
+    insert into public.notifications (user_id, actor, kind, post_id)
+    values (post_author, new.user_id, 'like', new.post_id);
+  end if;
+  return new;
+end $$;
+
+drop trigger if exists notify_like on public.likes;
+create trigger notify_like after insert on public.likes for each row execute function public.notify_on_like();
+
+create or replace function public.notify_on_friendship()
+returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  if tg_op = 'INSERT' then
+    insert into public.notifications (user_id, actor, kind)
+    values (new.addressee, new.requester, 'friend_request');
+  elsif tg_op = 'UPDATE' and new.status = 'accepted' and old.status = 'pending' then
+    insert into public.notifications (user_id, actor, kind)
+    values (new.requester, new.addressee, 'friend_accept');
+  end if;
+  return new;
+end $$;
+
+drop trigger if exists notify_friendship on public.friendships;
+create trigger notify_friendship after insert or update on public.friendships for each row execute function public.notify_on_friendship();
+
+-- ===================== 6) الصلاحيات (RLS) =====================
+alter table public.notifications enable row level security;
+alter table public.friendships enable row level security;
+alter table public.messages enable row level security;
+
+-- إشعارات: صاحبها بس
+drop policy if exists "notifications read own" on public.notifications;
+create policy "notifications read own" on public.notifications for select to authenticated
+  using (user_id = auth.uid());
+drop policy if exists "notifications update own" on public.notifications;
+create policy "notifications update own" on public.notifications for update to authenticated
+  using (user_id = auth.uid()) with check (user_id = auth.uid());
+drop policy if exists "notifications delete own" on public.notifications;
+create policy "notifications delete own" on public.notifications for delete to authenticated
+  using (user_id = auth.uid());
+
+-- أصدقاء: طرفي العلاقة بس
+drop policy if exists "friendships read own" on public.friendships;
+create policy "friendships read own" on public.friendships for select to authenticated
+  using (requester = auth.uid() or addressee = auth.uid() or public.is_admin());
+drop policy if exists "friendships insert own" on public.friendships;
+create policy "friendships insert own" on public.friendships for insert to authenticated
+  with check (requester = auth.uid() and status = 'pending' and not public.is_blocked());
+drop policy if exists "friendships update addressee" on public.friendships;
+create policy "friendships update addressee" on public.friendships for update to authenticated
+  using (addressee = auth.uid() and status = 'pending')
+  with check (addressee = auth.uid() and status = 'accepted');
+drop policy if exists "friendships delete own" on public.friendships;
+create policy "friendships delete own" on public.friendships for delete to authenticated
+  using (requester = auth.uid() or addressee = auth.uid() or public.is_admin());
+
+-- رسايل: طرفي المحادثة بس، والإرسال للأصدقاء بس
+drop policy if exists "messages read own" on public.messages;
+create policy "messages read own" on public.messages for select to authenticated
+  using (sender = auth.uid() or recipient = auth.uid() or public.is_admin());
+drop policy if exists "messages insert own" on public.messages;
+create policy "messages insert own" on public.messages for insert to authenticated
+  with check (sender = auth.uid() and public.are_friends(sender, recipient) and not public.is_blocked());
+drop policy if exists "messages update read" on public.messages;
+create policy "messages update read" on public.messages for update to authenticated
+  using (recipient = auth.uid()) with check (recipient = auth.uid());
+drop policy if exists "messages delete own" on public.messages;
+create policy "messages delete own" on public.messages for delete to authenticated
+  using (sender = auth.uid() or public.is_admin());
+
+-- التعليقات: نفس سياسة القراءة/الكتابة مع parent_id
+drop policy if exists "comments insert own" on public.comments;
+create policy "comments insert own" on public.comments for insert to authenticated
+  with check (author = auth.uid() and not public.is_blocked());
+
+-- ===================== 7) المنح =====================
+grant select, insert, update, delete on public.notifications to authenticated;
+grant select, insert, update, delete on public.friendships to authenticated;
+grant select, insert, update, delete on public.messages to authenticated;
+revoke update on public.notifications from authenticated;
+grant update (read) on public.notifications to authenticated;
+revoke update on public.friendships from authenticated;
+grant update (status, updated_at) on public.friendships to authenticated;
+revoke update on public.messages from authenticated;
+grant update (read_at) on public.messages to authenticated;
+grant execute on function public.are_friends(uuid, uuid) to authenticated;
+
+-- ===================== 8) الريل تايم =====================
+alter table public.messages replica identity full;
+alter table public.notifications replica identity full;
+do $$ begin
+  begin alter publication supabase_realtime add table public.messages; exception when duplicate_object then null; end;
+  begin alter publication supabase_realtime add table public.notifications; exception when duplicate_object then null; end;
+  begin alter publication supabase_realtime add table public.comments; exception when duplicate_object then null; end;
+  begin alter publication supabase_realtime add table public.friendships; exception when duplicate_object then null; end;
+end $$;
+
+notify pgrst, 'reload schema';

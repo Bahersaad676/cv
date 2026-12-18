@@ -152,6 +152,56 @@
   .spin{width:22px;height:22px;border:2.5px solid var(--line);border-top-color:var(--accent);border-radius:50%;margin:0 auto 10px;animation:s .8s linear infinite}
   @keyframes s{to{transform:rotate(360deg)}}
   footer{text-align:center; font-size:11.5px; color:#9aa5b1; padding:18px 0 4px}
+
+  /* ---------- header icons + badges ---------- */
+  .iconbtn.rel{position:relative; display:inline-flex; align-items:center; justify-content:center; padding:7px 10px; font-size:15px; line-height:1}
+  .badge{
+    position:absolute; top:-5px; left:-5px; background:var(--danger); color:#fff; font-size:10px;
+    font-weight:800; min-width:17px; height:17px; border-radius:9px; display:flex; align-items:center;
+    justify-content:center; padding:0 4px; border:2px solid #fff;
+  }
+  .pagetitle{padding:14px 16px 10px; font-size:15px; font-weight:800; color:var(--navy); border-bottom:1px solid var(--line)}
+  .rowitem{display:flex; gap:11px; align-items:center; padding:11px 14px; border-bottom:1px solid var(--line)}
+  .rowitem:last-child{border-bottom:0}
+  .rowitem img{width:42px; height:42px; border-radius:50%; object-fit:cover; background:#dfe5ea; flex:0 0 auto}
+  .rowitem .body{flex:1; min-width:0}
+  .rowitem .t1{font-size:13.5px; font-weight:700; color:var(--navy); line-height:1.5}
+  .rowitem .t2{font-size:12.5px; color:var(--muted); line-height:1.6; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .rowitem .t3{font-size:11px; color:#9aa5b1; margin-top:2px}
+  .rowitem.click{cursor:pointer}
+  .rowitem.click:hover{background:#f7faf9}
+  .rowitem.unread{background:#eef7f5}
+  .minibtn{border:1px solid var(--line); background:#fff; color:var(--navy); border-radius:8px; padding:6px 10px; font-size:12px; font-weight:700; white-space:nowrap}
+  .minibtn.primary{background:var(--accent); color:#fff; border-color:var(--accent)}
+  .minibtn.danger{color:var(--danger); border-color:#f0d3d0}
+  .minibtn:disabled{opacity:.5}
+
+  /* ---------- comment replies ---------- */
+  .comment{align-items:flex-start}
+  .comment .cbubble{flex:1; min-width:0}
+  .cactions{display:flex; gap:10px; padding:3px 2px 0}
+  .linkbtn{border:0; background:none; padding:0; font-size:11.5px; color:var(--accent); font-weight:700}
+  .linkbtn.grey{color:#9aa5b1; font-weight:600}
+  .replies{margin:6px 0 0 0; padding-right:10px; border-right:2px solid #e3e8ee}
+  .comment.reply img{width:26px; height:26px}
+  .comment.reply .bubble{background:#e8eef3}
+  .replyform{padding-top:6px}
+
+  /* ---------- chat ---------- */
+  .chatwrap{display:flex; flex-direction:column; min-height:calc(100vh - 60px); padding-bottom:8px}
+  .chatbox{flex:1; overflow-y:auto; padding:12px 12px 4px; display:flex; flex-direction:column; gap:8px; min-height:240px}
+  .chatbox .m{max-width:78%; padding:8px 12px; border-radius:14px; font-size:13.5px; line-height:1.65; white-space:pre-wrap; word-break:break-word}
+  .chatbox .mine{align-self:flex-start; background:var(--accent); color:#fff; border-bottom-left-radius:5px}
+  .chatbox .theirs{align-self:flex-end; background:#eff1f4; color:var(--text); border-bottom-right-radius:5px}
+  .chatbox .mt{font-size:10.5px; color:#9aa5b1; align-self:center; margin:2px 0}
+  .chatForm{display:flex; gap:8px; padding:8px 0 0; position:sticky; bottom:0; background:var(--bg)}
+  .chatForm input{flex:1; border:1px solid var(--line); border-radius:999px; padding:11px 15px; font-size:14px; outline:none; background:#fff}
+  .chatForm input:focus{border-color:var(--accent)}
+  .chatForm button{border:0; background:var(--navy); color:#fff; border-radius:999px; padding:0 18px; font-size:13.5px; font-weight:700}
+  .chathead{display:flex; align-items:center; gap:9px; min-width:0}
+  .chathead .nm{font-size:14px; font-weight:700; color:var(--navy); line-height:1.3}
+  .chathead .st{font-size:11px; color:var(--muted)}
+
 </style>
 </head>
 <body>
@@ -171,17 +221,24 @@ const CFG = {
 
 const app = document.getElementById('app');
 let sb = null;
+
 const state = {
-  me: null,            // auth user
-  myProfile: null,     // {id, display_name, avatar_url}
-  profiles: {},        // id -> profile
-  posts: [],           // newest first
-  likes: [],           // {post_id, user_id}
-  comments: [],        // oldest first
-  route: {name:'feed'},// {name:'feed'} | {name:'profile', id}
-  busy: false,
+  me: null,
+  myProfile: null,
+  profiles: {},
+  posts: [],
+  likes: [],
+  comments: [],
+  notifications: [],
+  friendships: [],
+  messages: [],
+  route: {name:'feed'},
+  replyTo: null,
+  authMode: 'in',
   composerFile: null,
-  authMode: 'in'
+  chatTimer: null,
+  refreshTimer: null,
+  liveChannel: null
 };
 
 /* ---------- tiny helpers ---------- */
@@ -208,14 +265,17 @@ function timeAgo(iso){
   return d.toLocaleDateString('ar-EG', {day:'numeric', month:'long', year: d.getFullYear()===new Date().getFullYear()?undefined:'numeric'});
 }
 
+function clock(iso){
+  return new Date(iso).toLocaleTimeString('ar-EG', {hour:'2-digit', minute:'2-digit'});
+}
+
 function initials(name){
   const n = (name||'').trim();
   return n ? n.slice(0,1) : '؟';
 }
 
-function avatarUrl(p, size){
+function avatarUrl(p){
   if (p && p.avatar_url) return p.avatar_url;
-  // fallback: tiny inline svg with the first letter
   const ch = initials(p && p.display_name);
   const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96"><rect width="96" height="96" fill="#dfe5ea"/><text x="48" y="60" font-size="42" font-family="Arial" fill="#8b97a3" text-anchor="middle">' + esc(ch) + '</text></svg>';
   return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
@@ -225,9 +285,61 @@ function profileOf(id){
   return state.profiles[id] || {id:id, display_name:'مستخدم', avatar_url:null};
 }
 
+function isAdmin(){ return !!(state.myProfile && state.myProfile.role === 'admin'); }
+
+/* ---------- social helpers ---------- */
+function friendRow(otherId){
+  if (!state.me) return null;
+  return state.friendships.find(f =>
+    (f.requester === state.me.id && f.addressee === otherId) ||
+    (f.requester === otherId && f.addressee === state.me.id)) || null;
+}
+function friendState(otherId){
+  if (!state.me || otherId === state.me.id) return 'self';
+  const f = friendRow(otherId);
+  if (!f) return 'none';
+  if (f.status === 'accepted') return 'friends';
+  return f.requester === state.me.id ? 'pending_out' : 'pending_in';
+}
+function friendsList(){
+  return state.friendships.filter(f => f.status === 'accepted')
+    .map(f => (f.requester === state.me.id ? f.addressee : f.requester));
+}
+function incomingRequests(){
+  return state.friendships.filter(f => f.status === 'pending' && f.addressee === state.me.id);
+}
+function outgoingRequests(){
+  return state.friendships.filter(f => f.status === 'pending' && f.requester === state.me.id);
+}
+function unreadNotifs(){ return state.notifications.filter(n => !n.read).length; }
+function unreadMsgs(){ return state.me ? state.messages.filter(m => m.recipient === state.me.id && !m.read_at).length : 0; }
+
+function conversations(){
+  const map = new Map();
+  state.messages.forEach(m => {
+    const peer = m.sender === state.me.id ? m.recipient : m.sender;
+    const c = map.get(peer) || {peer, last:null, unread:0};
+    if (!c.last || new Date(m.created_at) > new Date(c.last.created_at)) c.last = m;
+    if (m.recipient === state.me.id && !m.read_at) c.unread++;
+    map.set(peer, c);
+  });
+  return [...map.values()].sort((a,b) => new Date(b.last.created_at) - new Date(a.last.created_at));
+}
+
+function notifText(n){
+  const a = profileOf(n.actor).display_name;
+  switch (n.kind){
+    case 'comment': return a + ' علّق على البوست بتاعك';
+    case 'reply': return a + ' رد على تعليقك';
+    case 'like': return a + ' عمل لايك على البوست بتاعك';
+    case 'friend_request': return a + ' بعتلك طلب صداقة';
+    case 'friend_accept': return a + ' قبل طلب الصداقة';
+    default: return a + ' عمل حاجة جديدة';
+  }
+}
+
 /* ---------- data ---------- */
 async function loadSession(){
-  // getUser() بيتأكد من الحساب على السيرفر — لو الحساب اتمسح بنخرج برة
   const { data, error } = await sb.auth.getUser();
   state.me = (!error && data && data.user) ? data.user : null;
   if (!state.me) { try { await sb.auth.signOut(); } catch (e) {} return; }
@@ -249,19 +361,25 @@ async function ensureProfile(){
 }
 
 async function loadAll(){
-  const [pr, po, li, co] = await Promise.all([
+  const [pr, po, li, co, fr, no, ms] = await Promise.all([
     sb.from('profiles').select('id, display_name, avatar_url, role, blocked').order('created_at', {ascending:true}),
     sb.from('posts').select('id, author, body, image_url, created_at').order('created_at', {ascending:false}).limit(60),
     sb.from('likes').select('post_id, user_id'),
-    sb.from('comments').select('id, post_id, author, body, created_at').order('created_at', {ascending:true})
+    sb.from('comments').select('id, post_id, author, body, created_at, parent_id').order('created_at', {ascending:true}),
+    sb.from('friendships').select('requester, addressee, status, created_at'),
+    sb.from('notifications').select('id, user_id, actor, kind, post_id, comment_id, read, created_at').order('created_at', {ascending:false}).limit(60),
+    sb.from('messages').select('id, sender, recipient, body, created_at, read_at').order('created_at', {ascending:false}).limit(400)
   ]);
-  const err = pr.error || po.error || li.error || co.error;
+  const err = pr.error || po.error || li.error || co.error || fr.error || no.error || ms.error;
   if (err) throw err;
   state.profiles = {};
-  (pr.data||[]).forEach(p => state.profiles[p.id] = p);
+  (pr.data || []).forEach(p => state.profiles[p.id] = p);
   state.posts = po.data || [];
   state.likes = li.data || [];
   state.comments = co.data || [];
+  state.friendships = fr.data || [];
+  state.notifications = no.data || [];
+  state.messages = ms.data || [];
   if (state.me) state.myProfile = state.profiles[state.me.id] || state.myProfile;
 }
 
@@ -291,8 +409,10 @@ async function toggleLike(postId){
   }
 }
 
-async function addComment(postId, body){
-  const { error } = await sb.from('comments').insert({ post_id: postId, author: state.me.id, body });
+async function addComment(postId, body, parentId){
+  const row = { post_id: postId, author: state.me.id, body };
+  if (parentId) row.parent_id = parentId;
+  const { error } = await sb.from('comments').insert(row);
   if (error) throw error;
 }
 
@@ -311,8 +431,139 @@ async function updateMyProfile(name, file){
   if (file) avatar_url = await uploadImage(file, 'avatars');
   const { error } = await sb.from('profiles').update({ display_name: name, avatar_url }).eq('id', state.me.id);
   if (error) throw error;
-  state.myProfile = { id: state.me.id, display_name: name, avatar_url };
+  state.myProfile = Object.assign({}, state.myProfile, { display_name: name, avatar_url });
   state.profiles[state.me.id] = state.myProfile;
+}
+
+async function sendFriendRequest(otherId){
+  const { error } = await sb.from('friendships').insert({ requester: state.me.id, addressee: otherId });
+  if (error) throw error;
+}
+
+async function acceptFriend(otherId){
+  const { error } = await sb.from('friendships').update({ status:'accepted', updated_at: new Date().toISOString() })
+    .eq('requester', otherId).eq('addressee', state.me.id);
+  if (error) throw error;
+}
+
+async function removeFriendship(otherId){
+  const f = friendRow(otherId);
+  if (!f) return;
+  const { error } = await sb.from('friendships').delete().eq('requester', f.requester).eq('addressee', f.addressee);
+  if (error) throw error;
+}
+
+async function sendMessage(peerId, body){
+  const { error } = await sb.from('messages').insert({ sender: state.me.id, recipient: peerId, body });
+  if (error) throw error;
+}
+
+async function markChatRead(peerId){
+  const { error } = await sb.from('messages').update({ read_at: new Date().toISOString() })
+    .eq('recipient', state.me.id).eq('sender', peerId).is('read_at', null);
+  if (error) return;
+  state.messages.forEach(m => {
+    if (m.sender === peerId && m.recipient === state.me.id && !m.read_at) m.read_at = new Date().toISOString();
+  });
+}
+
+async function markAllNotifsRead(){
+  if (!unreadNotifs()) return;
+  const { error } = await sb.from('notifications').update({ read: true }).eq('user_id', state.me.id).eq('read', false);
+  if (!error) state.notifications.forEach(n => n.read = true);
+}
+
+async function markNotifRead(id){
+  const n = state.notifications.find(x => x.id === id);
+  if (!n || n.read) return;
+  const { error } = await sb.from('notifications').update({ read: true }).eq('id', id).eq('user_id', state.me.id);
+  if (!error) n.read = true;
+}
+
+/* ---------- shared view bits ---------- */
+function headerHtml(){
+  const me = state.myProfile || {display_name:'أنا', avatar_url:null};
+  const un = unreadNotifs(), um = unreadMsgs(), rq = incomingRequests().length;
+  return `<header>
+    <button class="logo" data-act="home" style="border:0;background:none;padding:0"><span class="mark">ص</span> صحاب</button>
+    <div class="spacer"></div>
+    ${isAdmin() ? '<a class="iconbtn rel" href="/admin/" title="لوحة التحكم">⚙</a>' : ''}
+    <button class="iconbtn rel" data-act="friends" title="الأصدقاء">👥${rq?`<span class="badge">${rq}</span>`:''}</button>
+    <button class="iconbtn rel" data-act="notifications" title="الإشعارات">🔔${un?`<span class="badge">${un}</span>`:''}</button>
+    <button class="iconbtn rel" data-act="messages" title="الرسايل">💬${um?`<span class="badge">${um}</span>`:''}</button>
+    <img class="avatar me-avatar" src="${esc(avatarUrl(me))}" alt="" data-act="myprofile">
+  </header>`;
+}
+
+function commentHtml(c, postId, isReply){
+  const ca = profileOf(c.author);
+  const replies = isReply ? [] : state.comments.filter(x => x.parent_id === c.id);
+  const canDel = c.author === state.me.id || isAdmin();
+  const threadId = isReply ? c.parent_id : c.id;
+  const form = (state.replyTo && state.replyTo.commentId === c.id) ? `
+    <form class="cform replyform" data-post="${postId}" data-parent="${threadId}">
+      <input name="body" type="text" placeholder="اكتب رد على ${esc(ca.display_name)}…" maxlength="500" required autocomplete="off">
+      <button type="submit">إرسال</button>
+      <button type="button" class="linkbtn grey" data-act="cancelreply">إلغاء</button>
+    </form>` : '';
+  return `<div class="comment ${isReply ? 'reply' : ''}" data-comment="${c.id}">
+    <img src="${esc(avatarUrl(ca))}" alt="">
+    <div class="cbubble">
+      <div class="bubble"><div class="who">${esc(ca.display_name)}</div><div class="txt">${esc(c.body)}</div></div>
+      <div class="cactions">
+        <button class="linkbtn" data-act="reply" data-id="${c.id}" data-thread="${threadId}" data-post="${postId}">رد</button>
+        ${canDel ? `<button class="linkbtn grey" data-act="delcomment" data-id="${c.id}">مسح</button>` : ''}
+      </div>
+      ${form}
+      ${replies.length ? `<div class="replies">${replies.map(r => commentHtml(r, postId, true)).join('')}</div>` : ''}
+    </div>
+  </div>`;
+}
+
+function postHtml(p){
+  const a = profileOf(p.author);
+  const likes = state.likes.filter(l => l.post_id === p.id);
+  const mine = likes.some(l => l.user_id === state.me.id);
+  const all = state.comments.filter(c => c.post_id === p.id);
+  const tops = all.filter(c => !c.parent_id);
+  const commentsHtml = tops.map(c => commentHtml(c, p.id, false)).join('');
+  const canDel = p.author === state.me.id || isAdmin();
+
+  return `<article class="card post" data-post="${p.id}">
+    <div class="post-head">
+      <img src="${esc(avatarUrl(a))}" alt="">
+      <div style="min-width:0">
+        <button class="name" data-act="profile" data-id="${a.id}">${esc(a.display_name)}</button>
+        <div class="time">${esc(timeAgo(p.created_at))}</div>
+      </div>
+      <div class="spacer"></div>
+      ${canDel ? `<button class="del" data-act="delpost" data-id="${p.id}" title="مسح البوست" style="border:0;background:none;color:#9aa5b1;font-size:13px">✕</button>` : ''}
+    </div>
+    ${p.body ? `<div class="post-body">${esc(p.body)}</div>` : ''}
+    ${p.image_url ? `<img class="post-img" src="${esc(p.image_url)}" alt="" loading="lazy">` : ''}
+    <div class="counts">
+      <span>${likes.length ? '♥ ' + likes.length : ''}</span>
+      <span>${all.length ? all.length + (all.length === 1 ? ' تعليق' : ' تعليقات') : ''}</span>
+    </div>
+    <div class="actions">
+      <button data-act="like" data-id="${p.id}" class="${mine?'on':''}">${mine?'♥':'♡'} لايك</button>
+      <button data-act="focuscomment" data-id="${p.id}">💬 تعليق</button>
+    </div>
+    <div class="comments">
+      ${commentsHtml}
+      <form class="cform" data-post="${p.id}" data-parent="">
+        <input name="body" type="text" placeholder="اكتب تعليق…" maxlength="500" required autocomplete="off">
+        <button type="submit">إرسال</button>
+      </form>
+    </div>
+  </article>`;
+}
+
+function feedPostsHtml(posts){
+  if (!posts.length) {
+    return `<div class="card empty">مفيش بوستات لسه.<br>اكتب أول حاجة فوق 👆</div>`;
+  }
+  return posts.map(postHtml).join('');
 }
 
 /* ---------- views ---------- */
@@ -323,7 +574,7 @@ function renderAuth(){
     <div class="card">
       <div class="logo" style="justify-content:center"><span class="mark">ص</span> صحاب</div>
       <h1 style="text-align:center">${isIn ? 'أهلاً بيك تاني' : 'اعمل حسابك'}</h1>
-      <p class="lead" style="text-align:center">تجربة صغيرة ليك ولأصحابك — بوستات وصور ولايكات وتعليقات.</p>
+      <p class="lead" style="text-align:center">تجربة صغيرة ليك ولأصحابك — بوستات وصور ولايكات وتعليقات وأصدقاء وشات.</p>
       <div class="tabs">
         <button data-act="authmode" data-mode="in" class="${isIn?'on':''}">دخول</button>
         <button data-act="authmode" data-mode="up" class="${!isIn?'on':''}">حساب جديد</button>
@@ -340,77 +591,16 @@ function renderAuth(){
   </div>`;
 }
 
-function postHtml(p){
-  const a = profileOf(p.author);
-  const likes = state.likes.filter(l => l.post_id === p.id);
-  const mine = likes.some(l => l.user_id === state.me.id);
-  const comments = state.comments.filter(c => c.post_id === p.id);
-  const commentsHtml = comments.map(c => {
-    const ca = profileOf(c.author);
-    return `<div class="comment">
-      <img src="${esc(avatarUrl(ca))}" alt="">
-      <div class="bubble">
-        <div class="who">${esc(ca.display_name)}</div>
-        <div class="txt">${esc(c.body)}</div>
-      </div>
-      ${c.author === state.me.id ? `<button class="del" data-act="delcomment" data-id="${c.id}" title="مسح">✕</button>` : ''}
-    </div>`;
-  }).join('');
-
-  return `<article class="card post" data-post="${p.id}">
-    <div class="post-head">
-      <img src="${esc(avatarUrl(a))}" alt="">
-      <div style="min-width:0">
-        <button class="name" data-act="profile" data-id="${a.id}">${esc(a.display_name)}</button>
-        <div class="time">${esc(timeAgo(p.created_at))}</div>
-      </div>
-      <div class="spacer"></div>
-      ${p.author === state.me.id ? `<button class="del" data-act="delpost" data-id="${p.id}" title="مسح البوست" style="border:0;background:none;color:#9aa5b1;font-size:13px">✕</button>` : ''}
-    </div>
-    ${p.body ? `<div class="post-body">${esc(p.body)}</div>` : ''}
-    ${p.image_url ? `<img class="post-img" src="${esc(p.image_url)}" alt="" loading="lazy">` : ''}
-    <div class="counts">
-      <span>${likes.length ? '♥ ' + likes.length : ''}</span>
-      <span>${comments.length ? comments.length + (comments.length === 1 ? ' تعليق' : ' تعليقات') : ''}</span>
-    </div>
-    <div class="actions">
-      <button data-act="like" data-id="${p.id}" class="${mine?'on':''}">${mine?'♥':'♡'} لايك</button>
-      <button data-act="focuscomment" data-id="${p.id}">💬 تعليق</button>
-    </div>
-    <div class="comments">
-      ${commentsHtml}
-      <form class="cform" data-post="${p.id}">
-        <input name="body" type="text" placeholder="اكتب تعليق…" maxlength="500" required>
-        <button type="submit">إرسال</button>
-      </form>
-    </div>
-  </article>`;
-}
-
-function feedPostsHtml(posts){
-  if (!posts.length) {
-    return `<div class="card empty">مفيش بوستات لسه.<br>اكتب أول حاجة فوق 👆</div>`;
-  }
-  return posts.map(postHtml).join('');
-}
-
 function renderApp(){
   const me = state.myProfile || {display_name:'أنا', avatar_url:null};
-  const members = Object.values(state.profiles);
+  const members = Object.values(state.profiles).filter(m => !m.blocked || isAdmin());
   const membersHtml = members.map(m => `
     <button class="member" data-act="profile" data-id="${m.id}">
       <img src="${esc(avatarUrl(m))}" alt="">
       <span>${esc(m.id === state.me.id ? 'أنا' : m.display_name)}</span>
     </button>`).join('');
 
-  app.innerHTML = `
-  <header>
-    <div class="logo"><span class="mark">ص</span> صحاب</div>
-    <div class="spacer"></div>
-    ${state.myProfile && state.myProfile.role === 'admin' ? '<a class="iconbtn" href="/admin/">لوحة التحكم</a>' : ''}
-    <button class="iconbtn" data-act="refresh">تحديث</button>
-    <img class="avatar me-avatar" src="${esc(avatarUrl(me))}" alt="" data-act="myprofile">
-  </header>
+  app.innerHTML = headerHtml() + `
   <div class="wrap">
     <div class="card members">${membersHtml}</div>
 
@@ -432,27 +622,41 @@ function renderApp(){
   </div>`;
 }
 
+function friendActionHtml(otherId){
+  const st = friendState(otherId);
+  if (st === 'self') return '';
+  if (st === 'friends') {
+    return `<button class="minibtn" data-act="chat" data-id="${otherId}">💬 رسالة</button>
+            <button class="minibtn danger" data-act="unfriend" data-id="${otherId}">إلغاء الصداقة</button>`;
+  }
+  if (st === 'pending_out') {
+    return `<button class="minibtn" disabled>الطلب مبعوت</button>
+            <button class="minibtn danger" data-act="unfriend" data-id="${otherId}">إلغاء الطلب</button>`;
+  }
+  if (st === 'pending_in') {
+    return `<button class="minibtn primary" data-act="acceptfriend" data-id="${otherId}">قبول الصداقة</button>
+            <button class="minibtn danger" data-act="unfriend" data-id="${otherId}">رفض</button>`;
+  }
+  return `<button class="minibtn primary" data-act="addfriend" data-id="${otherId}">+ إضافة صديق</button>`;
+}
+
 function renderProfile(id){
   const p = profileOf(id);
   const mine = id === state.me.id;
   const posts = state.posts.filter(x => x.author === id);
-  app.innerHTML = `
-  <header>
-    <button class="iconbtn" data-act="home">→ رجوع</button>
-    <div class="spacer"></div>
-    <div class="logo"><span class="mark">ص</span> صحاب</div>
-  </header>
+  app.innerHTML = headerHtml() + `
   <div class="wrap">
     <div class="card">
       <div class="cover"></div>
       <div class="profile-top">
         <img src="${esc(avatarUrl(p))}" alt="">
         <h2>${esc(p.display_name)}</h2>
-        <div class="sub">${posts.length} بوست</div>
-        ${mine ? `<div style="display:flex;gap:8px;justify-content:center;margin-top:12px">
-          <button class="btn btn-ghost btn-sm" data-act="editprofile">تعديل البروفايل</button>
-          <button class="btn btn-ghost btn-sm" data-act="logout" style="color:#b3261e">خروج</button>
-        </div>` : ''}
+        <div class="sub">${posts.length} بوست${friendState(id)==='friends' ? ' · صديق' : ''}</div>
+        <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px">
+          ${mine ? `<button class="btn btn-ghost btn-sm" data-act="editprofile">تعديل البروفايل</button>
+                    <button class="btn btn-ghost btn-sm" data-act="logout" style="color:#b3261e">خروج</button>`
+                 : friendActionHtml(id)}
+        </div>
       </div>
       <div id="editBox" class="hidden" style="padding:0 16px 16px">
         <div class="field"><label>الاسم</label><input id="editName" type="text" value="${esc(p.display_name)}" maxlength="40"></div>
@@ -466,6 +670,165 @@ function renderProfile(id){
     <div class="section-title">بوستات ${esc(mine ? 'حضرتك' : p.display_name)}</div>
     ${posts.length ? posts.map(postHtml).join('') : `<div class="card empty">مفيش بوستات لسه.</div>`}
   </div>`;
+}
+
+function renderNotifications(){
+  const rows = state.notifications.map(n => {
+    const a = profileOf(n.actor);
+    return `<div class="rowitem click ${n.read ? '' : 'unread'}" data-act="opennotif" data-id="${n.id}">
+      <img src="${esc(avatarUrl(a))}" alt="">
+      <div class="body">
+        <div class="t1">${esc(notifText(n))}</div>
+        <div class="t3">${esc(timeAgo(n.created_at))}</div>
+      </div>
+      ${n.read ? '' : '<span style="width:8px;height:8px;border-radius:50%;background:#0f7a6c;flex:none"></span>'}
+    </div>`;
+  }).join('');
+  app.innerHTML = headerHtml() + `
+  <div class="wrap">
+    <div class="card" style="overflow:hidden">
+      <div class="pagetitle">الإشعارات</div>
+      ${rows || `<div class="empty">مفيش إشعارات لسه.<br>لما حد يعمل لايك أو يعلّق أو يرد عليك هتلاقيه هنا.</div>`}
+    </div>
+  </div>`;
+  if (unreadNotifs()) {
+    markAllNotifsRead().then(() => {
+      const b = document.querySelector('[data-act="notifications"] .badge');
+      if (b) b.remove();
+    });
+  }
+}
+
+function renderFriends(){
+  const inc = incomingRequests();
+  const out = outgoingRequests();
+  const fr = friendsList();
+
+  const incHtml = inc.map(f => {
+    const p = profileOf(f.requester);
+    return `<div class="rowitem">
+      <img src="${esc(avatarUrl(p))}" alt="">
+      <div class="body"><div class="t1">${esc(p.display_name)}</div><div class="t3">طلب صداقة · ${esc(timeAgo(f.created_at))}</div></div>
+      <button class="minibtn primary" data-act="acceptfriend" data-id="${p.id}">قبول</button>
+      <button class="minibtn danger" data-act="unfriend" data-id="${p.id}">رفض</button>
+    </div>`;
+  }).join('');
+
+  const outHtml = out.map(f => {
+    const p = profileOf(f.addressee);
+    return `<div class="rowitem">
+      <img src="${esc(avatarUrl(p))}" alt="">
+      <div class="body"><div class="t1">${esc(p.display_name)}</div><div class="t3">مستني رد · ${esc(timeAgo(f.created_at))}</div></div>
+      <button class="minibtn danger" data-act="unfriend" data-id="${p.id}">إلغاء</button>
+    </div>`;
+  }).join('');
+
+  const frHtml = fr.map(id => {
+    const p = profileOf(id);
+    return `<div class="rowitem">
+      <img src="${esc(avatarUrl(p))}" alt="" data-act="profile" data-id="${id}" style="cursor:pointer">
+      <div class="body click" data-act="profile" data-id="${id}"><div class="t1">${esc(p.display_name)}</div><div class="t3">صديق</div></div>
+      <button class="minibtn" data-act="chat" data-id="${id}">💬 رسالة</button>
+    </div>`;
+  }).join('');
+
+  const others = Object.values(state.profiles).filter(p =>
+    p.id !== state.me.id && !p.blocked && friendState(p.id) === 'none');
+
+  const othersHtml = others.map(p => `<div class="rowitem">
+      <img src="${esc(avatarUrl(p))}" alt="">
+      <div class="body"><div class="t1">${esc(p.display_name)}</div></div>
+      <button class="minibtn primary" data-act="addfriend" data-id="${p.id}">+ صديق</button>
+    </div>`).join('');
+
+  app.innerHTML = headerHtml() + `
+  <div class="wrap">
+    ${inc.length ? `<div class="card" style="overflow:hidden;margin-bottom:12px"><div class="pagetitle">طلبات صداقة (${inc.length})</div>${incHtml}</div>` : ''}
+    <div class="card" style="overflow:hidden;margin-bottom:12px">
+      <div class="pagetitle">أصدقائي (${fr.length})</div>
+      ${frHtml || `<div class="empty">لسه مفيش أصدقاء.<br>اختار حد من تحت وابعتله طلب.</div>`}
+    </div>
+    ${out.length ? `<div class="card" style="overflow:hidden;margin-bottom:12px"><div class="pagetitle">طلبات مبعوتة</div>${outHtml}</div>` : ''}
+    <div class="card" style="overflow:hidden">
+      <div class="pagetitle">الناس اللي في الموقع</div>
+      ${othersHtml || `<div class="empty">مفيش حد تاني لسه.</div>`}
+    </div>
+  </div>`;
+}
+
+function renderMessages(){
+  const convs = conversations();
+  const rows = convs.map(c => {
+    const p = profileOf(c.peer);
+    return `<div class="rowitem click ${c.unread ? 'unread' : ''}" data-act="chat" data-id="${c.peer}">
+      <img src="${esc(avatarUrl(p))}" alt="">
+      <div class="body">
+        <div class="t1">${esc(p.display_name)}</div>
+        <div class="t2">${c.last.sender === state.me.id ? 'إنت: ' : ''}${esc(c.last.body)}</div>
+      </div>
+      <div style="text-align:left;flex:none">
+        <div class="t3">${esc(timeAgo(c.last.created_at))}</div>
+        ${c.unread ? `<div class="t3" style="color:#0f7a6c;font-weight:800">${c.unread} جديد</div>` : ''}
+      </div>
+    </div>`;
+  }).join('');
+
+  const fr = friendsList();
+  const noChat = fr.filter(id => !convs.some(c => c.peer === id));
+  const noChatHtml = noChat.map(id => {
+    const p = profileOf(id);
+    return `<div class="rowitem">
+      <img src="${esc(avatarUrl(p))}" alt="">
+      <div class="body"><div class="t1">${esc(p.display_name)}</div><div class="t3">ابدأ محادثة</div></div>
+      <button class="minibtn primary" data-act="chat" data-id="${id}">💬</button>
+    </div>`;
+  }).join('');
+
+  app.innerHTML = headerHtml() + `
+  <div class="wrap">
+    <div class="card" style="overflow:hidden;margin-bottom:12px">
+      <div class="pagetitle">المحادثات</div>
+      ${rows || `<div class="empty">مفيش رسايل لسه.<br>الشات متاح بين الأصدقاء بس.</div>`}
+    </div>
+    ${noChatHtml ? `<div class="card" style="overflow:hidden"><div class="pagetitle">أصدقاء من غير محادثة</div>${noChatHtml}</div>` : ''}
+  </div>`;
+}
+
+function chatMessagesHtml(peerId){
+  const list = state.messages
+    .filter(m => (m.sender === state.me.id && m.recipient === peerId) || (m.sender === peerId && m.recipient === state.me.id))
+    .sort((a,b) => new Date(a.created_at) - new Date(b.created_at));
+  if (!list.length) return `<div class="empty">مفيش رسايل بينكم لسه.<br>ابعت أول رسالة 👇</div>`;
+  let lastDay = '';
+  return list.map(m => {
+    const day = new Date(m.created_at).toLocaleDateString('ar-EG');
+    let head = '';
+    if (day !== lastDay) { lastDay = day; head = `<div class="mt">${esc(day)}</div>`; }
+    const mine = m.sender === state.me.id;
+    return head + `<div class="m ${mine ? 'mine' : 'theirs'}">${esc(m.body)}<div style="font-size:10px;opacity:.7;margin-top:3px">${esc(clock(m.created_at))}</div></div>`;
+  }).join('');
+}
+
+function renderChat(peerId){
+  const p = profileOf(peerId);
+  const st = friendState(peerId);
+  app.innerHTML = `<header>
+    <button class="iconbtn" data-act="messages" title="رجوع">→</button>
+    <img class="avatar" style="width:32px;height:32px;cursor:pointer" src="${esc(avatarUrl(p))}" alt="" data-act="profile" data-id="${peerId}">
+    <div class="chathead"><div><div class="nm">${esc(p.display_name)}</div><div class="st">${st === 'friends' ? 'صديق' : 'مش صديق — الشات للأصدقاء بس'}</div></div></div>
+    <div class="spacer"></div>
+  </header>
+  <div class="wrap chatwrap">
+    <div class="card chatbox" id="chatBox">${chatMessagesHtml(peerId)}</div>
+    <form class="chatForm" id="chatForm" data-peer="${peerId}">
+      <input name="body" type="text" placeholder="اكتب رسالة…" maxlength="1000" required autocomplete="off">
+      <button type="submit">إرسال</button>
+    </form>
+  </div>`;
+  const box = document.getElementById('chatBox');
+  if (box) box.scrollTop = box.scrollHeight;
+  markChatRead(peerId);
+  startChatPoll(peerId);
 }
 
 function renderBlocked(){
@@ -482,12 +845,36 @@ function renderBlocked(){
 function render(){
   if (!state.me) return renderAuth();
   if (state.myProfile && state.myProfile.blocked) return renderBlocked();
-  if (state.route.name === 'profile') return renderProfile(state.route.id);
+  const r = state.route;
+  if (r.name === 'profile') return renderProfile(r.id);
+  if (r.name === 'notifications') return renderNotifications();
+  if (r.name === 'friends') return renderFriends();
+  if (r.name === 'messages') return renderMessages();
+  if (r.name === 'chat') return renderChat(r.id);
   return renderApp();
 }
 
+function stopChatPoll(){
+  if (state.chatTimer) { clearInterval(state.chatTimer); state.chatTimer = null; }
+}
+function startChatPoll(peerId){
+  stopChatPoll();
+  state.chatTimer = setInterval(async () => {
+    if (document.hidden || !state.me || state.route.name !== 'chat') return;
+    try { await loadAll(); paintChat(); } catch (e) {}
+  }, 6000);
+}
+
+function paintChat(){
+  const box = document.getElementById('chatBox');
+  if (!box || state.route.name !== 'chat') return;
+  const peer = state.route.id;
+  const atBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 60;
+  box.innerHTML = chatMessagesHtml(peer);
+  if (atBottom) box.scrollTop = box.scrollHeight;
+}
+
 function rerenderPostList(){
-  // repaint posts without wiping what he's typing in the composer
   if (state.route.name === 'profile') { renderProfile(state.route.id); return; }
   const feed = document.getElementById('feed');
   if (feed) { feed.innerHTML = feedPostsHtml(state.posts); return; }
@@ -512,6 +899,7 @@ async function boot(){
       await loadAll();
       render();
       startAutoRefresh();
+      startRealtime();
     } else {
       render();
     }
@@ -525,16 +913,59 @@ async function boot(){
   });
 }
 
-let refreshTimer = null;
 function startAutoRefresh(){
-  if (refreshTimer) clearInterval(refreshTimer);
-  refreshTimer = setInterval(async () => {
+  if (state.refreshTimer) clearInterval(state.refreshTimer);
+  state.refreshTimer = setInterval(async () => {
     if (document.hidden || !state.me) return;
     try {
       await loadAll();
-      rerenderPostList();
+      if (state.route.name === 'chat') paintChat();
+      else if (state.route.name === 'feed') rerenderPostList();
+      else render();
     } catch (e) {}
-  }, 60000);
+  }, 45000);
+}
+
+function startRealtime(){
+  if (!sb || state.liveChannel) return;
+  try {
+    state.liveChannel = sb.channel('sohab-live')
+      .on('postgres_changes', {event:'*', schema:'public', table:'notifications'}, async () => {
+        try { await loadAll(); softPaint(); } catch (e) {}
+      })
+      .on('postgres_changes', {event:'*', schema:'public', table:'messages'}, async () => {
+        try { await loadAll(); if (state.route.name === 'chat') paintChat(); else if (['messages','feed'].includes(state.route.name)) softPaint(); } catch (e) {}
+      })
+      .on('postgres_changes', {event:'*', schema:'public', table:'comments'}, async () => {
+        try { await loadAll(); if (['feed','profile'].includes(state.route.name)) rerenderPostList(); } catch (e) {}
+      })
+      .on('postgres_changes', {event:'*', schema:'public', table:'friendships'}, async () => {
+        try { await loadAll(); softPaint(); } catch (e) {}
+      })
+      .subscribe();
+  } catch (e) { /* الريل تايم مش متاح — البولينج شغال */ }
+}
+
+function softPaint(){
+  if (!state.me) return;
+  const r = state.route.name;
+  if (r === 'chat') { paintChat(); return; }
+  if (r === 'feed') { const f = document.getElementById('feed'); if (f) f.innerHTML = feedPostsHtml(state.posts); paintBadges(); return; }
+  render();
+}
+
+function paintBadges(){
+  const set = (act, n) => {
+    const btn = document.querySelector(`[data-act="${act}"]`);
+    if (!btn) return;
+    let b = btn.querySelector('.badge');
+    if (!n) { if (b) b.remove(); return; }
+    if (!b) { b = document.createElement('span'); b.className = 'badge'; btn.appendChild(b); }
+    b.textContent = n;
+  };
+  set('notifications', unreadNotifs());
+  set('messages', unreadMsgs());
+  set('friends', incomingRequests().length);
 }
 
 /* ---------- events ---------- */
@@ -550,9 +981,13 @@ document.addEventListener('click', async (ev) => {
     return;
   }
 
-  if (act === 'profile') { state.route = {name:'profile', id}; renderProfile(id); window.scrollTo(0,0); return; }
-  if (act === 'myprofile') { state.route = {name:'profile', id: state.me.id}; renderProfile(state.me.id); window.scrollTo(0,0); return; }
-  if (act === 'home') { state.route = {name:'feed'}; renderApp(); window.scrollTo(0,0); return; }
+  if (act === 'profile') { stopChatPoll(); state.route = {name:'profile', id}; render(); window.scrollTo(0,0); return; }
+  if (act === 'myprofile') { stopChatPoll(); state.route = {name:'profile', id: state.me.id}; render(); window.scrollTo(0,0); return; }
+  if (act === 'home') { stopChatPoll(); state.route = {name:'feed'}; render(); window.scrollTo(0,0); return; }
+  if (act === 'notifications') { stopChatPoll(); state.route = {name:'notifications'}; render(); window.scrollTo(0,0); return; }
+  if (act === 'friends') { stopChatPoll(); state.route = {name:'friends'}; render(); window.scrollTo(0,0); return; }
+  if (act === 'messages') { stopChatPoll(); state.route = {name:'messages'}; render(); window.scrollTo(0,0); return; }
+  if (act === 'chat') { state.route = {name:'chat', id}; render(); window.scrollTo(0,0); return; }
 
   if (act === 'refresh') {
     try { await loadAll(); rerenderPostList(); toast('اتحدّث'); } catch (e) { toast('مش قادر يحدّث'); }
@@ -569,7 +1004,7 @@ document.addEventListener('click', async (ev) => {
       state.composerFile = null;
       await loadAll();
       state.route = {name:'feed'};
-      renderApp();
+      render();
       toast('اتنشر ✓');
     } catch (e) {
       toast('مش قادر ينشر: ' + (e.message || ''));
@@ -579,7 +1014,6 @@ document.addEventListener('click', async (ev) => {
   }
 
   if (act === 'like') {
-    const wasOn = el.classList.contains('on');
     try {
       await toggleLike(id);
       await loadAll();
@@ -595,6 +1029,21 @@ document.addEventListener('click', async (ev) => {
     return;
   }
 
+  if (act === 'reply') {
+    state.replyTo = { postId: el.getAttribute('data-post'), commentId: id };
+    rerenderPostList();
+    const box = document.querySelector(`[data-comment="${id}"]`);
+    const inp = box && box.querySelector('.replyform input');
+    if (inp) { inp.focus(); inp.scrollIntoView({block:'center', behavior:'smooth'}); }
+    return;
+  }
+
+  if (act === 'cancelreply') {
+    state.replyTo = null;
+    rerenderPostList();
+    return;
+  }
+
   if (act === 'delpost') {
     if (!confirm('تمسح البوست ده؟')) return;
     try { await deletePost(id); await loadAll(); rerenderPostList(); toast('اتمسح'); }
@@ -603,16 +1052,54 @@ document.addEventListener('click', async (ev) => {
   }
 
   if (act === 'delcomment') {
+    if (!confirm('تمسح التعليق ده؟')) return;
     try { await deleteComment(id); await loadAll(); rerenderPostList(); }
     catch (e) { toast('مش قادر يمسح: ' + (e.message || '')); }
     return;
   }
 
+  if (act === 'addfriend') {
+    try { await sendFriendRequest(id); await loadAll(); render(); toast('اتبعت طلب الصداقة ✓'); }
+    catch (e) { toast('مش قادر: ' + (e.message || '')); }
+    return;
+  }
+  if (act === 'acceptfriend') {
+    try { await acceptFriend(id); await loadAll(); render(); toast('بقتوا أصحاب ✓'); }
+    catch (e) { toast('مش قادر: ' + (e.message || '')); }
+    return;
+  }
+  if (act === 'unfriend') {
+    if (!confirm('متأكد؟')) return;
+    try { await removeFriendship(id); await loadAll(); render(); toast('اتعمل'); }
+    catch (e) { toast('مش قادر: ' + (e.message || '')); }
+    return;
+  }
+
+  if (act === 'opennotif') {
+    const n = state.notifications.find(x => x.id === id);
+    if (!n) return;
+    await markNotifRead(id);
+    if (n.kind === 'friend_request') { state.route = {name:'friends'}; render(); return; }
+    if (n.kind === 'friend_accept') { state.route = {name:'profile', id: n.actor}; render(); return; }
+    state.route = {name:'feed'};
+    render();
+    if (n.post_id) {
+      setTimeout(() => {
+        const art = document.querySelector(`[data-post="${n.post_id}"]`);
+        if (art) art.scrollIntoView({block:'center', behavior:'smooth'});
+      }, 120);
+    }
+    return;
+  }
+
   if (act === 'logout') {
+    stopChatPoll();
     try { await sb.auth.signOut(); } catch (e) {}
     state.me = null; state.myProfile = null; state.profiles = {}; state.posts = [];
-    state.likes = []; state.comments = []; state.route = {name:'feed'};
-    if (refreshTimer) clearInterval(refreshTimer);
+    state.likes = []; state.comments = []; state.notifications = []; state.friendships = [];
+    state.messages = []; state.route = {name:'feed'}; state.replyTo = null;
+    if (state.refreshTimer) clearInterval(state.refreshTimer);
+    if (state.liveChannel) { try { sb.removeChannel(state.liveChannel); } catch (e) {} state.liveChannel = null; }
     renderAuth();
     return;
   }
@@ -633,7 +1120,7 @@ document.addEventListener('click', async (ev) => {
     try {
       await updateMyProfile(name, file);
       await loadAll();
-      renderProfile(state.me.id);
+      render();
       toast('اتحفظ ✓');
     } catch (e) {
       toast('مش قادر يحفظ: ' + (e.message || ''));
@@ -666,7 +1153,6 @@ document.addEventListener('click', (ev) => {
 });
 
 document.addEventListener('submit', async (ev) => {
-  // login / signup
   if (ev.target.id === 'authForm') {
     ev.preventDefault();
     const f = ev.target;
@@ -696,6 +1182,7 @@ document.addEventListener('submit', async (ev) => {
       state.route = {name:'feed'};
       render();
       startAutoRefresh();
+      startRealtime();
     } catch (e) {
       msg.innerHTML = `<div class="msg err">${esc(e.message || 'حصل خطأ')}</div>`;
       btn.disabled = false; btn.textContent = state.authMode === 'up' ? 'إنشاء الحساب' : 'دخول';
@@ -703,31 +1190,53 @@ document.addEventListener('submit', async (ev) => {
     return;
   }
 
-  // add comment
   if (ev.target.classList.contains('cform')) {
     ev.preventDefault();
     const form = ev.target;
     const postId = form.getAttribute('data-post');
+    const parent = form.getAttribute('data-parent') || null;
     const input = form.querySelector('input');
     const body = (input.value || '').trim();
     if (!body) return;
     input.value = '';
     try {
-      await addComment(postId, body);
+      await addComment(postId, body, parent || null);
+      state.replyTo = null;
       await loadAll();
       rerenderPostList();
     } catch (e) { toast('مش قادر يعلّق: ' + (e.message || '')); }
     return;
   }
+
+  if (ev.target.id === 'chatForm') {
+    ev.preventDefault();
+    const form = ev.target;
+    const peer = form.getAttribute('data-peer');
+    const input = form.querySelector('input');
+    const body = (input.value || '').trim();
+    if (!body) return;
+    input.value = '';
+    try {
+      await sendMessage(peer, body);
+      await loadAll();
+      paintChat();
+      const box = document.getElementById('chatBox');
+      if (box) box.scrollTop = box.scrollHeight;
+    } catch (e) { toast('الرسالة مبعتتش: ' + (e.message || '')); }
+    return;
+  }
 });
 
-/* logout: long-press / secondary — keep it discoverable in profile page */
-document.addEventListener('dblclick', () => {});
 document.addEventListener('keydown', (ev) => {
-  if (ev.key === 'Escape' && state.route.name === 'profile') { state.route = {name:'feed'}; renderApp(); }
+  if (ev.key === 'Escape' && state.replyTo) { state.replyTo = null; rerenderPostList(); }
+  if (ev.key === 'Enter' && ev.target && ev.target.form && ev.target.form.id === 'chatForm') {
+    ev.preventDefault();
+    ev.target.form.dispatchEvent(new Event('submit', {cancelable:true, bubbles:true}));
+  }
 });
 
 boot();
+
 </script>
 </body>
 </html>
