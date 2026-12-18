@@ -513,6 +513,7 @@ function commentHtml(c, postId, isReply){
       <div class="cactions">
         <button class="linkbtn" data-act="reply" data-id="${c.id}" data-thread="${threadId}" data-post="${postId}">رد</button>
         ${canDel ? `<button class="linkbtn grey" data-act="delcomment" data-id="${c.id}">مسح</button>` : ''}
+        ${replies.length ? `<span class="linkbtn grey" style="cursor:default">${replies.length} ${replies.length === 1 ? 'رد' : 'ردود'}</span>` : ''}
       </div>
       ${form}
       ${replies.length ? `<div class="replies">${replies.map(r => commentHtml(r, postId, true)).join('')}</div>` : ''}
