@@ -227,9 +227,11 @@ function profileOf(id){
 
 /* ---------- data ---------- */
 async function loadSession(){
-  const { data } = await sb.auth.getSession();
-  state.me = data.session ? data.session.user : null;
-  if (state.me) await ensureProfile();
+  // getUser() بيتأكد من الحساب على السيرفر — لو الحساب اتمسح بنخرج برة
+  const { data, error } = await sb.auth.getUser();
+  state.me = (!error && data && data.user) ? data.user : null;
+  if (!state.me) { try { await sb.auth.signOut(); } catch (e) {} return; }
+  await ensureProfile();
 }
 
 async function ensureProfile(){
@@ -238,7 +240,12 @@ async function ensureProfile(){
   if (data) { state.myProfile = data; return; }
   const fallback = (state.me.user_metadata && state.me.user_metadata.display_name) || (state.me.email || '').split('@')[0] || 'مستخدم';
   const ins = await sb.from('profiles').insert({ id: state.me.id, display_name: fallback }).select().maybeSingle();
-  state.myProfile = ins.data || { id: state.me.id, display_name: fallback, avatar_url: null };
+  if (ins.error) {
+    await sb.auth.signOut();
+    state.me = null; state.myProfile = null;
+    throw new Error('الحساب مش موجود — اعمل حساب جديد.');
+  }
+  state.myProfile = ins.data;
 }
 
 async function loadAll(){
@@ -496,7 +503,8 @@ async function boot(){
       render();
     }
   } catch (e) {
-    app.innerHTML = `<div class="auth"><div class="card"><h1>في مشكلة</h1><p class="lead">${esc(e.message || e)}</p></div></div>`;
+    if (!state.me) { render(); return; }
+    app.innerHTML = `<div class="auth"><div class="card"><h1>في مشكلة</h1><p class="lead">${esc(e.message || e)}</p><button class="btn btn-primary" style="width:100%" onclick="location.reload()">إعادة تحميل</button></div></div>`;
   }
 
   sb.auth.onAuthStateChange(async (event) => {
